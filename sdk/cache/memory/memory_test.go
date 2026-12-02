@@ -20,7 +20,7 @@ func TestMemory_Get(t *testing.T) {
 		value  string
 		expire int
 	}
-	tests := []struct {
+	tests := []*struct {
 		name    string
 		fields  fields
 		args    args
@@ -28,26 +28,26 @@ func TestMemory_Get(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			"test01",
-			fields{},
-			args{
+			name:   "test01",
+			fields: fields{},
+			args: args{
 				key:    "test",
 				value:  "test",
 				expire: 10,
 			},
-			"test",
-			false,
+			want:    "test",
+			wantErr: false,
 		},
 		{
-			"test02",
-			fields{},
-			args{
+			name:   "test02",
+			fields: fields{},
+			args: args{
 				key:    "test",
 				value:  "test1",
 				expire: 1,
 			},
-			"",
-			true,
+			want:    "",
+			wantErr: true,
 		},
 	}
 	ctx := context.Background()

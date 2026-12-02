@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	DefaultRC4Key        = "159054a86e3bfb85b5f1991cdb07645e"
+	DefaultRC4Key        = "" // 159054a86e3bfb85b5f1991cdb07645e
 	salt          uint8  = 67
 	subLen        int    = 76
 	CryptoRC4Name string = "rc4"

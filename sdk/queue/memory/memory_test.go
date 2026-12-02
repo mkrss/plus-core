@@ -3,14 +3,15 @@ package memory
 import (
 	"context"
 	"fmt"
-	messageLib "github.com/jxo-me/plus-core/core/v2/message"
-	queueLib "github.com/jxo-me/plus-core/core/v2/queue"
-	"github.com/jxo-me/plus-core/sdk/v2/message"
 	"io"
 	"log"
 	"sync"
 	"testing"
 	"time"
+
+	messageLib "github.com/jxo-me/plus-core/core/v2/message"
+	queueLib "github.com/jxo-me/plus-core/core/v2/queue"
+	"github.com/jxo-me/plus-core/sdk/v2/message"
 )
 
 func TestMemory_Publish(t *testing.T) {
@@ -24,16 +25,16 @@ func TestMemory_Publish(t *testing.T) {
 		name    string
 		message messageLib.IMessage
 	}
-	tests := []struct {
+	tests := []*struct {
 		name    string
 		fields  fields
 		args    args
 		wantErr bool
 	}{
 		{
-			"test01",
-			fields{},
-			args{
+			name:   "test01",
+			fields: fields{},
+			args: args{
 				name: "test",
 				message: &message.Message{
 					Id:         "",
@@ -43,7 +44,7 @@ func TestMemory_Publish(t *testing.T) {
 					},
 				},
 			},
-			false,
+			wantErr: false,
 		},
 	}
 	for _, tt := range tests {
@@ -69,15 +70,15 @@ func TestMemory_Consumer(t *testing.T) {
 		name string
 		f    queueLib.ConsumerFunc
 	}
-	tests := []struct {
+	tests := []*struct {
 		name   string
 		fields fields
 		args   args
 	}{
 		{
-			"test01",
-			fields{},
-			args{
+			name:   "test01",
+			fields: fields{},
+			args: args{
 				name: "test",
 				f: func(ctx context.Context, rw io.Writer, msg messageLib.IMessage) error {
 					fmt.Println(msg.GetValue())

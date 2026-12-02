@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	DefaultAesKey   = `159054a86e3bfb85b5f1991cdb07645e`
+	DefaultAesKey   = `` // 159054a86e3bfb85b5f1991cdb07645e
 	BlockSize       = 16 // block size fixed at 16 bytes / 128 bits (Nb=4) for AES
 	DefaultAesNBits = 256
 	CryptoAesName   = "aes"

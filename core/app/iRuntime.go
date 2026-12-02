@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+
 	"github.com/casbin/casbin/v2"
 	jwt "github.com/gogf/gf-jwt/v2"
 	"github.com/gogf/gf/contrib/rpc/grpcx/v2"
@@ -25,7 +26,7 @@ import (
 	"github.com/jxo-me/plus-core/pkg/v2/ws"
 	"github.com/lesismal/arpc"
 	"github.com/zegl/goriak/v3"
-	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 	"google.golang.org/grpc"
 )
 

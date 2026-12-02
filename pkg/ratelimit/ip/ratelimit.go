@@ -1,47 +1,48 @@
 package ip
 
 import (
+	"sync"
+
 	"github.com/jxo-me/plus-core/pkg/v2"
 	"golang.org/x/time/rate"
-	"sync"
 )
 
 // options of ip limiter.
 type options struct {
-	bucket int `json:"bucket"`
+	Bucket int `json:"bucket"`
 	// refilled at rate “r” tokens per second.
-	limit rate.Limit `json:"limit"`
+	Limit rate.Limit `json:"limit"`
 	// It implements a “token bucket” of size “b”
-	burst int `json:"burst"`
+	Burst int `json:"burst"`
 	// exclude ip list
-	exclude []string `json:"exclude"`
+	Exclude []string `json:"exclude"`
 }
 
 // WithSecondLimit with Limit is represented as number of events per second.
 func WithSecondLimit(perSecond rate.Limit) Option {
 	return func(o *options) {
-		o.limit = perSecond
+		o.Limit = perSecond
 	}
 }
 
 // WithMaxQuota bursts of at most b tokens.
 func WithMaxQuota(max int) Option {
 	return func(o *options) {
-		o.burst = max
+		o.Burst = max
 	}
 }
 
 // WithExcludes bursts of at most b tokens.
 func WithExcludes(ips []string) Option {
 	return func(o *options) {
-		o.exclude = ips
+		o.Exclude = ips
 	}
 }
 
 // WithBucket max bucket num.
 func WithBucket(size int) Option {
 	return func(o *options) {
-		o.bucket = size
+		o.Bucket = size
 	}
 }
 
@@ -59,11 +60,11 @@ func NewRateLimiter(opts ...Option) *RateLimiter {
 	for _, o := range opts {
 		o(&opt)
 	}
-	if opt.bucket == 0 {
-		opt.bucket = 1
+	if opt.Bucket == 0 {
+		opt.Bucket = 1
 	}
-	buckets := make([]*pkg.Bucket[*rate.Limiter], opt.bucket)
-	for i := 0; i < opt.bucket; i++ {
+	buckets := make([]*pkg.Bucket[*rate.Limiter], opt.Bucket)
+	for i := 0; i < opt.Bucket; i++ {
 		buckets[i] = &pkg.Bucket[*rate.Limiter]{
 			Mu:  &sync.RWMutex{},
 			Idx: i,
@@ -81,7 +82,7 @@ func NewRateLimiter(opts ...Option) *RateLimiter {
 // Set creates a new rate limiter and adds it to the ips map,
 // using the IP address as the key
 func (i *RateLimiter) Set(ip string) *rate.Limiter {
-	limiter := rate.NewLimiter(i.opts.limit, i.opts.burst)
+	limiter := rate.NewLimiter(i.opts.Limit, i.opts.Burst)
 	bucket := i.getBucket(ip)
 	bucket.Set(ip, limiter)
 
@@ -93,7 +94,7 @@ func (i *RateLimiter) Set(ip string) *rate.Limiter {
 func (i *RateLimiter) Get(ip string) *rate.Limiter {
 	bucket := i.getBucket(ip)
 	if !bucket.Has(ip) {
-		limiter := rate.NewLimiter(i.opts.limit, i.opts.burst)
+		limiter := rate.NewLimiter(i.opts.Limit, i.opts.Burst)
 		bucket.Set(ip, limiter)
 		return limiter
 	}
@@ -102,7 +103,7 @@ func (i *RateLimiter) Get(ip string) *rate.Limiter {
 }
 
 func (i *RateLimiter) GetExcludes() []string {
-	return i.opts.exclude
+	return i.opts.Exclude
 }
 
 // getBucket 根据用户名计算哈希值并映射到桶索引
