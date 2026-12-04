@@ -13,7 +13,7 @@ require (
 	github.com/lesismal/arpc v1.2.18
 	github.com/mkrss/gf-metrics v0.1.8
 	github.com/mkrss/gfbot v0.1.21
-	github.com/mkrss/plus-core/pkg/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/plus-core/pkg/v2 v2.0.91
 	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/zegl/goriak/v3 v3.2.4
 	go.mongodb.org/mongo-driver/v2 v2.10.1

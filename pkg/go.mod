@@ -11,8 +11,8 @@ require (
 	github.com/gogf/gf/v2 v2.10.6
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
-	github.com/mkrss/plus-core/core/v2 v2.0.0-00010101000000-000000000000
-	github.com/mkrss/plus-core/sdk/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/plus-core/core/v2 v2.0.81
+	github.com/mkrss/plus-core/sdk/v2 v2.0.118
 	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/mojocn/base64Captcha v1.3.8
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
