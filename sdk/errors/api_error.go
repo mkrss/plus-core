@@ -3,7 +3,7 @@ package errors
 import (
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/jxo-me/plus-core/sdk/v2/errors/code"
+	"github.com/mkrss/plus-core/sdk/v2/errors/code"
 )
 
 func New(number int, message string) error {

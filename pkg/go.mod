@@ -1,19 +1,19 @@
-module github.com/jxo-me/plus-core/pkg/v2
+module github.com/mkrss/plus-core/pkg/v2
 
 go 1.27.3
 
 replace (
-	github.com/jxo-me/plus-core/core/v2 => ../core
-	github.com/jxo-me/plus-core/sdk/v2 => ../sdk
+	github.com/mkrss/plus-core/core/v2 => ../core
+	github.com/mkrss/plus-core/sdk/v2 => ../sdk
 )
 
 require (
 	github.com/gogf/gf/v2 v2.10.6
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
-	github.com/jxo-me/plus-core/core/v2 v2.0.80
-	github.com/jxo-me/plus-core/sdk/v2 v2.0.117
-	github.com/jxo-me/rabbitmq-go v1.0.16
+	github.com/mkrss/plus-core/core/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/plus-core/sdk/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/mojocn/base64Captcha v1.3.8
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/stretchr/testify v1.12.1
@@ -51,11 +51,11 @@ require (
 	github.com/xuri/efp v0.0.3-0.20260924042702-217b81952dec // indirect
 	github.com/xuri/nfp v0.0.2-0.20250530014748-2ddeb826f9a9 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/image v0.48.0 // indirect

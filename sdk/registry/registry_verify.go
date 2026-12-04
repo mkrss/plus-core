@@ -1,7 +1,7 @@
 package registry
 
 import (
-	"github.com/jxo-me/plus-core/pkg/v2/security/auth"
+	"github.com/mkrss/plus-core/pkg/v2/security/auth"
 )
 
 type VerifyRegistry struct {

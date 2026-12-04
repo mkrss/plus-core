@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/gogf/gf/v2/os/glog"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/timeslider"
+	"github.com/mkrss/plus-core/pkg/v2/puller/timeslider"
 	"time"
 )
 

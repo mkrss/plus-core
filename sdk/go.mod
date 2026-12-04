@@ -1,10 +1,10 @@
-module github.com/jxo-me/plus-core/sdk/v2
+module github.com/mkrss/plus-core/sdk/v2
 
 go 1.27.3
 
 replace (
-	github.com/jxo-me/plus-core/core/v2 => ../core
-	github.com/jxo-me/plus-core/pkg/v2 => ../pkg
+	github.com/mkrss/plus-core/core/v2 => ../core
+	github.com/mkrss/plus-core/pkg/v2 => ../pkg
 )
 
 require (
@@ -12,16 +12,17 @@ require (
 	github.com/casbin/casbin/v2 v2.135.0
 	github.com/go-redsync/redsync/v4 v4.18.1
 	github.com/gogf/gf-jwt/v2 v2.1.0
+	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.6
 	github.com/gogf/gf/contrib/rpc/grpcx/v2 v2.10.6
 	github.com/gogf/gf/v2 v2.10.6
 	github.com/google/uuid v1.6.0
 	github.com/json-iterator/go v1.1.12
-	github.com/jxo-me/gf-metrics v0.1.6
-	github.com/jxo-me/gfbot v0.1.19
-	github.com/jxo-me/plus-core/core/v2 v2.0.80
-	github.com/jxo-me/plus-core/pkg/v2 v2.0.90
-	github.com/jxo-me/rabbitmq-go v1.0.16
 	github.com/lesismal/arpc v1.2.18
+	github.com/mkrss/gf-metrics v0.1.8
+	github.com/mkrss/gfbot v0.1.21
+	github.com/mkrss/plus-core/core/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/plus-core/pkg/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/nsqio/go-nsq v1.1.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/zegl/goriak/v3 v3.2.4
@@ -79,7 +80,7 @@ require (
 	github.com/richardlehane/mscfb v1.0.10 // indirect
 	github.com/richardlehane/msoleps v1.0.6 // indirect
 	github.com/sirupsen/logrus v1.10.2 // indirect
-	github.com/tidwall/gjson v1.20.7 // indirect
+	github.com/tidwall/gjson v1.21.0 // indirect
 	github.com/tidwall/match v1.2.0 // indirect
 	github.com/tidwall/pretty v1.3.1 // indirect
 	github.com/tiendc/go-deepcopy v1.7.2 // indirect
@@ -90,11 +91,11 @@ require (
 	github.com/xuri/nfp v0.0.2-0.20250530014748-2ddeb826f9a9 // indirect
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
@@ -102,7 +103,7 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261201194521-28d205f37f71 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	stathat.com/c/consistent v1.0.0 // indirect

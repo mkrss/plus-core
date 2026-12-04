@@ -2,7 +2,7 @@ package rabbitmq
 
 import (
 	"context"
-	"github.com/jxo-me/rabbitmq-go"
+	"github.com/mkrss/rabbitmq-go"
 	"sync"
 	"time"
 )

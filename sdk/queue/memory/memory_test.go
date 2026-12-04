@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	messageLib "github.com/jxo-me/plus-core/core/v2/message"
-	queueLib "github.com/jxo-me/plus-core/core/v2/queue"
-	"github.com/jxo-me/plus-core/sdk/v2/message"
+	messageLib "github.com/mkrss/plus-core/core/v2/message"
+	queueLib "github.com/mkrss/plus-core/core/v2/queue"
+	"github.com/mkrss/plus-core/sdk/v2/message"
 )
 
 func TestMemory_Publish(t *testing.T) {

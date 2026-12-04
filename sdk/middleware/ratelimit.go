@@ -3,9 +3,9 @@ package middleware
 import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/jxo-me/plus-core/pkg/v2/ratelimit/ip"
-	"github.com/jxo-me/plus-core/pkg/v2/response"
-	"github.com/jxo-me/plus-core/sdk/v2/errors/code"
+	"github.com/mkrss/plus-core/pkg/v2/ratelimit/ip"
+	"github.com/mkrss/plus-core/pkg/v2/response"
+	"github.com/mkrss/plus-core/sdk/v2/errors/code"
 )
 
 func IpRateLimit(opts ...ip.Option) ghttp.HandlerFunc {

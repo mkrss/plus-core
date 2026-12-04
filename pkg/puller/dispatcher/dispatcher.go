@@ -3,7 +3,7 @@ package dispatcher
 import (
 	"context"
 	"errors"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/adapter"
+	"github.com/mkrss/plus-core/pkg/v2/puller/adapter"
 	"time"
 )
 

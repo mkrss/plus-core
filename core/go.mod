@@ -1,8 +1,8 @@
-module github.com/jxo-me/plus-core/core/v2
+module github.com/mkrss/plus-core/core/v2
 
 go 1.27.3
 
-replace github.com/jxo-me/plus-core/pkg/v2 => ../pkg
+replace github.com/mkrss/plus-core/pkg/v2 => ../pkg
 
 require (
 	github.com/casbin/casbin/v2 v2.135.0
@@ -10,11 +10,11 @@ require (
 	github.com/gogf/gf-jwt/v2 v2.1.0
 	github.com/gogf/gf/contrib/rpc/grpcx/v2 v2.10.6
 	github.com/gogf/gf/v2 v2.10.6
-	github.com/jxo-me/gf-metrics v0.1.6
-	github.com/jxo-me/gfbot v0.1.19
-	github.com/jxo-me/plus-core/pkg/v2 v2.0.90
-	github.com/jxo-me/rabbitmq-go v1.0.16
 	github.com/lesismal/arpc v1.2.18
+	github.com/mkrss/gf-metrics v0.1.8
+	github.com/mkrss/gfbot v0.1.21
+	github.com/mkrss/plus-core/pkg/v2 v2.0.0-00010101000000-000000000000
+	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/zegl/goriak/v3 v3.2.4
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 	google.golang.org/grpc v1.85.0
@@ -67,17 +67,17 @@ require (
 	github.com/xdg-go/stringprep v1.0.5 // indirect
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261201194521-28d205f37f71 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )

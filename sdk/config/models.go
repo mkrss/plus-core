@@ -1,15 +1,16 @@
 package config
 
 import (
+	"time"
+
 	"github.com/apache/rocketmq-client-go/v2/primitive"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/database/gredis"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/jxo-me/plus-core/pkg/v2/security"
-	"github.com/jxo-me/plus-core/pkg/v2/ws"
-	"github.com/jxo-me/plus-core/sdk/v2/send/telegram"
-	"github.com/jxo-me/rabbitmq-go"
-	"time"
+	"github.com/mkrss/plus-core/pkg/v2/security"
+	"github.com/mkrss/plus-core/pkg/v2/ws"
+	"github.com/mkrss/plus-core/sdk/v2/send/telegram"
+	"github.com/mkrss/rabbitmq-go"
 )
 
 type Config struct {
@@ -23,11 +24,9 @@ type Config struct {
 
 type RedisOptions struct {
 	gredis.Config
-	// Base number of socket connections.
-	// Default is 10 connections per every available CPU as reported by runtime.GOMAXPROCS.
-	// If there are not enough connections in the pool, new connections will be allocated in excess of PoolSize;
-	// you can limit it through MaxActiveConns
-	PoolSize int ` yaml:"poolSize" json:"poolSize"`
+	// PoolSize sets the base number of go-redis connections. MaxActive in the
+	// embedded gredis.Config sets the hard connection cap for both client paths.
+	PoolSize int `yaml:"poolSize" json:"poolSize"`
 }
 
 type CryptoOptions struct {

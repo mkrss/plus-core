@@ -1,6 +1,6 @@
 package queue
 
-import "github.com/jxo-me/rabbitmq-go"
+import "github.com/mkrss/rabbitmq-go"
 
 // BindingExchangeOptions are used when binding to an exchange.
 // it will verify the exchange is created before binding to it.

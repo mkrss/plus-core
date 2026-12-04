@@ -5,7 +5,7 @@ import (
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcfg"
-	"github.com/jxo-me/plus-core/sdk/v2/send/telegram"
+	"github.com/mkrss/plus-core/sdk/v2/send/telegram"
 	"sync"
 )
 

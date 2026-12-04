@@ -3,9 +3,11 @@ package cache
 import (
 	"context"
 	"fmt"
-	"github.com/gogf/gf/v2/container/gvar"
-	"github.com/jxo-me/plus-core/core/v2/cache"
+	"io"
 	"time"
+
+	"github.com/gogf/gf/v2/container/gvar"
+	"github.com/mkrss/plus-core/core/v2/cache"
 )
 
 // NewCache 创建对应上下文缓存
@@ -27,6 +29,14 @@ func (e *Cache) String() string {
 		return ""
 	}
 	return e.store.String()
+}
+
+// Close forwards the close operation to the wrapped cache when it owns resources.
+func (e *Cache) Close() error {
+	if closer, ok := e.store.(io.Closer); ok {
+		return closer.Close()
+	}
+	return nil
 }
 
 func (e *Cache) getPrefixKey(key string) string {

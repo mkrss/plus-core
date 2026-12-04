@@ -5,12 +5,12 @@ import (
 	"github.com/apache/rocketmq-client-go/v2/primitive"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/glog"
-	queueLib "github.com/jxo-me/plus-core/core/v2/queue"
-	"github.com/jxo-me/plus-core/sdk/v2/config"
-	"github.com/jxo-me/plus-core/sdk/v2/queue/memory"
-	nsq2 "github.com/jxo-me/plus-core/sdk/v2/queue/nsq"
-	"github.com/jxo-me/plus-core/sdk/v2/queue/rabbitmq"
-	"github.com/jxo-me/plus-core/sdk/v2/queue/rocketmq"
+	queueLib "github.com/mkrss/plus-core/core/v2/queue"
+	"github.com/mkrss/plus-core/sdk/v2/config"
+	"github.com/mkrss/plus-core/sdk/v2/queue/memory"
+	nsq2 "github.com/mkrss/plus-core/sdk/v2/queue/nsq"
+	"github.com/mkrss/plus-core/sdk/v2/queue/rabbitmq"
+	"github.com/mkrss/plus-core/sdk/v2/queue/rocketmq"
 	"github.com/nsqio/go-nsq"
 )
 

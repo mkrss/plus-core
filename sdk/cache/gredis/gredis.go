@@ -2,10 +2,11 @@ package gredis
 
 import (
 	"context"
+	"time"
+
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/database/gredis"
 	"github.com/gogf/gf/v2/util/gconv"
-	"time"
 )
 
 // NewGredis redis模式
@@ -16,9 +17,20 @@ func NewGredis(client *gredis.Redis) (*Gredis, error) {
 	return r, nil
 }
 
+// NewOwnedGredis wraps a GoFrame Redis client that this cache owns.
+func NewOwnedGredis(client *gredis.Redis) (*Gredis, error) {
+	r, err := NewGredis(client)
+	if err != nil {
+		return nil, err
+	}
+	r.ownsClient = true
+	return r, nil
+}
+
 // Gredis cache implement
 type Gredis struct {
-	client *gredis.Redis
+	client     *gredis.Redis
+	ownsClient bool
 }
 
 func (*Gredis) String() string {
@@ -27,6 +39,14 @@ func (*Gredis) String() string {
 
 // connect connect test
 func (r *Gredis) connect() error {
+	return nil
+}
+
+// Close closes the wrapped GoFrame Redis client.
+func (r *Gredis) Close() error {
+	if r.ownsClient {
+		return r.client.Close(context.Background())
+	}
 	return nil
 }
 
@@ -99,8 +119,6 @@ func (r *Gredis) HashGetAll(ctx context.Context, key string) (*gvar.Var, error) 
 // HashDel delete key in specify redis's hashtable
 func (r *Gredis) HashDel(ctx context.Context, hk, key string) error {
 	_, err := r.client.Do(ctx, "HDEL", hk, key)
-	r.client.LPush(ctx, key)
-	r.client.RPop(ctx, key)
 	return err
 }
 
