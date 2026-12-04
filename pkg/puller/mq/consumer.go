@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/model"
-	"github.com/jxo-me/rabbitmq-go"
+	"github.com/mkrss/plus-core/pkg/v2/puller/model"
+	"github.com/mkrss/rabbitmq-go"
 	"log"
 )
 

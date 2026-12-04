@@ -2,8 +2,8 @@ package telegram
 
 import (
 	"context"
-	telebot "github.com/jxo-me/gfbot"
-	"github.com/jxo-me/plus-core/core/v2/send"
+	telebot "github.com/mkrss/gfbot"
+	"github.com/mkrss/plus-core/core/v2/send"
 )
 
 const (

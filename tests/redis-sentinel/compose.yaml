@@ -1,0 +1,150 @@
+name: plus-core-redis-sentinel
+
+services:
+  redis-primary:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--port", "6379", "--requirepass", "redis-local-pass", "--masterauth", "redis-local-pass", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=redis-local-pass redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [redis-test]
+
+  redis-replica-1:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--port", "6379", "--requirepass", "redis-local-pass", "--masterauth", "redis-local-pass", "--replicaof", "redis-primary", "6379", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=redis-local-pass redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [redis-test]
+
+  redis-replica-2:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--port", "6379", "--requirepass", "redis-local-pass", "--masterauth", "redis-local-pass", "--replicaof", "redis-primary", "6379", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6381:6379"
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=redis-local-pass redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [redis-test]
+
+  sentinel-1:
+    image: redis:7.4-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /tmp/sentinel.conf <<'EOF'
+        port 26379
+        bind 0.0.0.0
+        protected-mode no
+        requirepass sentinel-local-pass
+        sentinel resolve-hostnames yes
+        sentinel monitor plus-core-test redis-primary 6379 2
+        sentinel auth-pass plus-core-test redis-local-pass
+        sentinel down-after-milliseconds plus-core-test 5000
+        sentinel failover-timeout plus-core-test 15000
+        sentinel parallel-syncs plus-core-test 1
+        EOF
+        exec redis-server /tmp/sentinel.conf --sentinel
+    ports:
+      - "127.0.0.1:26379:26379"
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+      redis-replica-1:
+        condition: service_healthy
+      redis-replica-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=sentinel-local-pass redis-cli -p 26379 ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [redis-test]
+
+  sentinel-2:
+    image: redis:7.4-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /tmp/sentinel.conf <<'EOF'
+        port 26379
+        bind 0.0.0.0
+        protected-mode no
+        requirepass sentinel-local-pass
+        sentinel resolve-hostnames yes
+        sentinel monitor plus-core-test redis-primary 6379 2
+        sentinel auth-pass plus-core-test redis-local-pass
+        sentinel down-after-milliseconds plus-core-test 5000
+        sentinel failover-timeout plus-core-test 15000
+        sentinel parallel-syncs plus-core-test 1
+        EOF
+        exec redis-server /tmp/sentinel.conf --sentinel
+    ports:
+      - "127.0.0.1:26380:26379"
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+      redis-replica-1:
+        condition: service_healthy
+      redis-replica-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=sentinel-local-pass redis-cli -p 26379 ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [redis-test]
+
+  sentinel-3:
+    image: redis:7.4-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /tmp/sentinel.conf <<'EOF'
+        port 26379
+        bind 0.0.0.0
+        protected-mode no
+        requirepass sentinel-local-pass
+        sentinel resolve-hostnames yes
+        sentinel monitor plus-core-test redis-primary 6379 2
+        sentinel auth-pass plus-core-test redis-local-pass
+        sentinel down-after-milliseconds plus-core-test 5000
+        sentinel failover-timeout plus-core-test 15000
+        sentinel parallel-syncs plus-core-test 1
+        EOF
+        exec redis-server /tmp/sentinel.conf --sentinel
+    ports:
+      - "127.0.0.1:26381:26379"
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+      redis-replica-1:
+        condition: service_healthy
+      redis-replica-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=sentinel-local-pass redis-cli -p 26379 ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [redis-test]
+
+networks:
+  redis-test:
+    name: plus-core-redis-sentinel

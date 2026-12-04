@@ -2,24 +2,52 @@ package redis
 
 import (
 	"context"
+	"time"
+
 	"github.com/gogf/gf/v2/container/gvar"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/util/gconv"
-	"time"
 
 	"github.com/redis/go-redis/v9"
 )
 
 // NewRedis redis模式
 func NewRedis(client *redis.Client, options *redis.Options) (*Redis, error) {
+	ownsClient := false
 	if client == nil {
+		if options == nil {
+			return nil, gerror.New("redis options are nil")
+		}
 		client = redis.NewClient(options)
+		ownsClient = true
+	}
+	return newRedis(client, ownsClient)
+}
+
+// NewRedisFromClient wraps a shared client. The caller remains responsible for closing it.
+func NewRedisFromClient(client *redis.Client) (*Redis, error) {
+	return newRedis(client, false)
+}
+
+// NewRedisWithOwnedClient wraps a client and closes it when the cache is closed.
+func NewRedisWithOwnedClient(client *redis.Client) (*Redis, error) {
+	return newRedis(client, true)
+}
+
+func newRedis(client *redis.Client, ownsClient bool) (*Redis, error) {
+	if client == nil {
+		return nil, gerror.New("redis client is nil")
 	}
 	r := &Redis{
-		client: client,
+		client:     client,
+		ownsClient: ownsClient,
 	}
 	err := r.connect()
 	if err != nil {
+		if ownsClient {
+			_ = client.Close()
+		}
 		return nil, err
 	}
 	return r, nil
@@ -27,7 +55,8 @@ func NewRedis(client *redis.Client, options *redis.Options) (*Redis, error) {
 
 // Redis cache implement
 type Redis struct {
-	client *redis.Client
+	client     *redis.Client
+	ownsClient bool
 }
 
 func (*Redis) String() string {
@@ -36,9 +65,18 @@ func (*Redis) String() string {
 
 // connect connect test
 func (r *Redis) connect() error {
-	var err error
-	_, err = r.client.Ping(context.TODO()).Result()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, err := r.client.Ping(ctx).Result()
 	return err
+}
+
+// Close closes the Redis client when this cache owns it.
+func (r *Redis) Close() error {
+	if r.ownsClient {
+		return r.client.Close()
+	}
+	return nil
 }
 
 // Get from a key

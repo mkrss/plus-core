@@ -2,10 +2,10 @@ package worker
 
 import (
 	"context"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/dispatcher"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/logger"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/metrics"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/mq"
+	"github.com/mkrss/plus-core/pkg/v2/puller/dispatcher"
+	"github.com/mkrss/plus-core/pkg/v2/puller/logger"
+	"github.com/mkrss/plus-core/pkg/v2/puller/metrics"
+	"github.com/mkrss/plus-core/pkg/v2/puller/mq"
 	"time"
 )
 

@@ -3,8 +3,10 @@ package locker
 import (
 	"context"
 	"fmt"
+	"io"
+
 	"github.com/go-redsync/redsync/v4"
-	"github.com/jxo-me/plus-core/core/v2/locker"
+	"github.com/mkrss/plus-core/core/v2/locker"
 )
 
 // NewLocker 创建对应上下文分布式锁
@@ -22,6 +24,14 @@ type Locker struct {
 
 func (e *Locker) String() string {
 	return e.locker.String()
+}
+
+// Close forwards the close operation to the wrapped locker when it owns resources.
+func (e *Locker) Close() error {
+	if closer, ok := e.locker.(io.Closer); ok {
+		return closer.Close()
+	}
+	return nil
 }
 
 func (e *Locker) getPrefixKey(key string) string {

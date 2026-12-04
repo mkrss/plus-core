@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/model"
+	"github.com/mkrss/plus-core/pkg/v2/puller/model"
 	"time"
 
-	"github.com/jxo-me/rabbitmq-go"
+	"github.com/mkrss/rabbitmq-go"
 )
 
 type MQProducer struct {

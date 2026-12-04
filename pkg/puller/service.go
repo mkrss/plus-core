@@ -2,13 +2,13 @@ package puller
 
 import (
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/adapter"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/config"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/cursor"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/dispatcher"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/mq"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/scheduler"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/worker"
+	"github.com/mkrss/plus-core/pkg/v2/puller/adapter"
+	"github.com/mkrss/plus-core/pkg/v2/puller/config"
+	"github.com/mkrss/plus-core/pkg/v2/puller/cursor"
+	"github.com/mkrss/plus-core/pkg/v2/puller/dispatcher"
+	"github.com/mkrss/plus-core/pkg/v2/puller/mq"
+	"github.com/mkrss/plus-core/pkg/v2/puller/scheduler"
+	"github.com/mkrss/plus-core/pkg/v2/puller/worker"
 )
 
 type PullerService struct {

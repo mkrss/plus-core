@@ -30,12 +30,23 @@ func (r *registry[T]) Register(name string, v T) error {
 }
 
 func (r *registry[T]) Unregister(name string) {
+	_ = r.UnregisterWithError(name)
+}
+
+// UnregisterWithError closes the registered value and returns any close error.
+func (r *registry[T]) UnregisterWithError(name string) error {
+	if name == "" {
+		name = Default
+	}
 	if v, ok := r.m.Load(name); ok {
+		var err error
 		if closer, ok := v.(io.Closer); ok {
-			_ = closer.Close()
+			err = closer.Close()
 		}
 		r.m.Delete(name)
+		return err
 	}
+	return nil
 }
 
 func (r *registry[T]) IsRegistered(name string) bool {
