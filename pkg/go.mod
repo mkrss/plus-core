@@ -10,9 +10,9 @@ replace (
 require (
 	github.com/gogf/gf/v2 v2.10.6
 	github.com/google/uuid v1.6.0
-	github.com/gorilla/websocket v1.5.3
-	github.com/mkrss/plus-core/core/v2 v2.0.81
-	github.com/mkrss/plus-core/sdk/v2 v2.0.118
+	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
+	github.com/mkrss/plus-core/core/v2 v2.0.82
+	github.com/mkrss/plus-core/sdk/v2 v2.0.119
 	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/mojocn/base64Captcha v1.3.8
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
@@ -57,7 +57,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
