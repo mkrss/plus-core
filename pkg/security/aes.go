@@ -1,12 +1,15 @@
 package security
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
+	cryptorand "crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"errors"
 	"math"
-	"math/rand"
 	"net/url"
 	"strconv"
-	"time"
 )
 
 const (
@@ -17,10 +20,11 @@ const (
 )
 
 type AesCipher struct {
-	key   string
-	nBits int
-	sBox  []int
-	rCon  [][]int
+	key                string
+	nBits              int
+	sBox               []int
+	rCon               [][]int
+	allowLegacyDecrypt bool
 }
 
 type AesCipherConfig struct {
@@ -35,6 +39,20 @@ func (k AesKeySizeError) Error() string {
 }
 
 func NewAesCipher(key string, nBits int) (*AesCipher, error) {
+	return newAesCipher(key, nBits, false)
+}
+
+// NewAesCipherWithLegacyCompatibility enables decryption of unauthenticated
+// legacy ciphertext for controlled migration. Do not use it for new deployments
+// once existing ciphertext has been migrated.
+func NewAesCipherWithLegacyCompatibility(key string, nBits int) (*AesCipher, error) {
+	return newAesCipher(key, nBits, true)
+}
+
+func newAesCipher(key string, nBits int, allowLegacy bool) (*AesCipher, error) {
+	if key == "" {
+		return nil, errors.New("aes: key must not be empty")
+	}
 	switch nBits {
 	default:
 		return nil, AesKeySizeError(nBits)
@@ -76,7 +94,7 @@ func NewAesCipher(key string, nBits int) (*AesCipher, error) {
 		{0x1b, 0x00, 0x00, 0x00},
 		{0x36, 0x00, 0x00, 0x00},
 	}
-	return &AesCipher{key: key, nBits: nBits, sBox: sBox, rCon: rCon}, nil
+	return &AesCipher{key: key, nBits: nBits, sBox: sBox, rCon: rCon, allowLegacyDecrypt: allowLegacy}, nil
 }
 
 func (a *AesCipher) String() string {
@@ -84,78 +102,53 @@ func (a *AesCipher) String() string {
 }
 
 func (a *AesCipher) Encrypt(plaintext string) (string, error) {
-	var i int
-	plainBytes := []byte(a.EncodeURIComponent(plaintext))
-	// use AES itself to encrypt password to get cipher key (using plain password as source for key
-	// expansion) - gives us well encrypted key (though hashed key might be preferred for prod'n use)
-	var nBytes = a.nBits / 8 // no bytes in key (16/24/32)
-	var pwBytes = make([]int, nBytes)
-	for i = 0; i < nBytes; i++ {
-		// use 1st 16/24/32 chars of password for key
-		pwBytes[i] = int(a.charCodeAt(a.key, i))
+	keyHash := sha256.Sum256([]byte(a.key))
+	block, err := aes.NewCipher(keyHash[:a.nBits/8])
+	if err != nil {
+		return "", err
 	}
-	var keys = a.cipher(pwBytes, a.keyExpansion(pwBytes)) // gives us 16-byte key
-	sk := keys[0 : nBytes-16]
-	keys = append(keys, sk...) // expand key to 16/24/32 bytes long
-	// initialise 1st 8 bytes of counter block with nonce (NIST SP800-38A §B.2): [0-1] = millisec,
-	// [2-3] = random, [4-7] = seconds, together giving full sub-millisec uniqueness up to Feb 2106
-	var counterBlock = make([]int, BlockSize)
-	var r = rand.New(rand.NewSource(time.Now().UnixNano()))
-	var nonce = time.Now().Unix()
-	var nonceMs = int(nonce % 1000)
-	var nonceSec = int(math.Floor(float64(nonce / 1000)))
-	var nonceRnd = int(math.Floor(r.Float64() * 0xffff))
-	// for debugging: nonce = nonceMs = nonceSec = nonceRnd = 0;
-	for i = 0; i < 2; i++ {
-		counterBlock[i] = (nonceMs >> (i * 8)) & 0xff
+	aead, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
 	}
-	for i = 0; i < 2; i++ {
-		counterBlock[i+2] = (nonceRnd >> (i * 8)) & 0xff
+	nonce := make([]byte, aead.NonceSize())
+	if _, err := cryptorand.Read(nonce); err != nil {
+		return "", err
 	}
-	for i = 0; i < 4; i++ {
-		counterBlock[i+4] = (nonceSec >> (i * 8)) & 0xff
-	}
-	// and convert it to a string to go on the front of the ciphertext
-	var ctrTxt = make([]byte, 0)
-	for i = 0; i < 8; i++ {
-		//fmt.Println("counterBlock[i]:", counterBlock[i])
-		ctrTxt = append(ctrTxt, byte(counterBlock[i]))
-	}
-	// generate key schedule - an expansion of the key into distinct Key Rounds for each round
-	var keySchedule = a.keyExpansion(keys)
-	var blockCount = int(math.Ceil(float64(len(plainBytes)) / float64(BlockSize)))
-	var cipherBytes = make([]byte, 0) // ciphertext as array of strings
-	for b := 0; b < blockCount; b++ {
-		// set counter (block #) in last 8 bytes of counter block (leaving nonce in 1st 8 bytes)
-		var c int
-		// done in two stages for 32-bit ops: using two words allows us to go past 2^32 blocks (68GB)
-		for c = 0; c < 4; c++ {
-			counterBlock[15-c] = (b >> (c * 8)) & 0xff
-		}
-		for c = 0; c < 4; c++ {
-			counterBlock[15-c-4] = (b / 0x100000000) >> (c * 8)
-		}
-		var cipherCntr = a.cipher(counterBlock, keySchedule) // -- encrypt counter block --
-		// block size is reduced on final block
-		var blockLength int
-		if b < blockCount-1 {
-			blockLength = BlockSize
-		} else {
-			blockLength = ((len(plainBytes) - 1) % BlockSize) + 1
-		}
-		var cipherChar = make([]int, blockLength)
-		for i = 0; i < blockLength; i++ {
-			// -- xor plaintext with ciphered counter char-by-char --
-			cipherChar[i] = cipherCntr[i] ^ int(plainBytes[b*BlockSize+i])
-			//cipherChar[i] = String.fromCharCode(cipherChar[i])
-			cipherBytes = append(cipherBytes, byte(cipherChar[i]))
-		}
-	}
-	// use Array.join() for better performance than repeated string appends
-	ciphertext := base64.StdEncoding.EncodeToString(append(ctrTxt, cipherBytes...))
-	return ciphertext, nil
+	sealed := aead.Seal(nil, nonce, []byte(plaintext), nil)
+	return "v2:" + base64.StdEncoding.EncodeToString(append(nonce, sealed...)), nil
 }
+
+// Decrypt reads authenticated v2 ciphertext and keeps read-only compatibility
+// with legacy values so callers can migrate stored ciphertext gradually.
 func (a *AesCipher) Decrypt(cipherText string) ([]byte, error) {
+	if len(cipherText) < 3 || cipherText[:3] != "v2:" {
+		if !a.allowLegacyDecrypt {
+			return nil, errors.New("aes: legacy ciphertext is disabled")
+		}
+		return a.decryptLegacy(cipherText)
+	}
+	encoded, err := base64.StdEncoding.DecodeString(cipherText[3:])
+	if err != nil {
+		return nil, err
+	}
+	keyHash := sha256.Sum256([]byte(a.key))
+	block, err := aes.NewCipher(keyHash[:a.nBits/8])
+	if err != nil {
+		return nil, err
+	}
+	aead, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, err
+	}
+	if len(encoded) < aead.NonceSize()+aead.Overhead() {
+		return nil, errors.New("aes: ciphertext too short")
+	}
+	nonce, ciphertext := encoded[:aead.NonceSize()], encoded[aead.NonceSize():]
+	return aead.Open(nil, nonce, ciphertext, nil)
+}
+
+func (a *AesCipher) decryptLegacy(cipherText string) ([]byte, error) {
 	var b int
 	var i int
 	cipherBytes, err := base64.StdEncoding.DecodeString(cipherText)

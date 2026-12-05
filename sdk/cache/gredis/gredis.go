@@ -2,6 +2,7 @@ package gredis
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/gogf/gf/v2/container/gvar"
@@ -65,6 +66,18 @@ func (r *Gredis) Set(ctx context.Context, key string, val interface{}, expire in
 	}
 
 	return err
+}
+
+// SetIfNotExist atomically claims a key until duration expires.
+func (r *Gredis) SetIfNotExist(ctx context.Context, key string, val interface{}, duration time.Duration) (bool, error) {
+	if duration <= 0 {
+		return false, fmt.Errorf("cache claim duration must be positive")
+	}
+	result, err := r.client.Do(ctx, "SET", key, val, "NX", "PX", duration.Milliseconds())
+	if err != nil {
+		return false, err
+	}
+	return result != nil && result.String() == "OK", nil
 }
 
 // Del delete key in redis

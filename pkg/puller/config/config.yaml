@@ -1,3 +1,6 @@
+# Supply the DSNs through the application's secret/configuration provider.
+# The local tests use tests/puller/compose.yaml; these fields are intentionally
+# empty so no example password is mistaken for a deployable credential.
 puller:
   vendors:
     - TEST
@@ -7,7 +10,7 @@ puller:
   timeoutPerWindow: 30
 
 mysql:
-  dsn: "root:password@tcp(127.0.0.1:3306)/gaming?parseTime=true&charset=utf8mb4"
+  dsn: ""
 
 mq:
-  dsn: "amqp://user:password@rabbitmq-host:5672/vhost"
+  dsn: ""

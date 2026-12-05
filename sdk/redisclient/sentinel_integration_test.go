@@ -236,10 +236,7 @@ func redisSentinelTestConfig(t *testing.T) *config.RedisOptions {
 	t.Helper()
 	addresses := strings.TrimSpace(os.Getenv("PLUS_CORE_REDIS_TEST_SENTINEL_ADDRS"))
 	if addresses == "" {
-		if os.Getenv("PLUS_CORE_REDIS_TEST_ADDR") != "" {
-			t.Skip("set PLUS_CORE_REDIS_TEST_SENTINEL_ADDRS to run Sentinel integration tests")
-		}
-		t.Skip("set PLUS_CORE_REDIS_TEST_ADDR and PLUS_CORE_REDIS_TEST_SENTINEL_ADDRS to run Redis integration tests")
+		t.Fatal("PLUS_CORE_REDIS_TEST_SENTINEL_ADDRS is required; run tests/redis-sentinel/run-integration.sh")
 	}
 	masterName := strings.TrimSpace(os.Getenv("PLUS_CORE_REDIS_TEST_MASTER_NAME"))
 	if masterName == "" {

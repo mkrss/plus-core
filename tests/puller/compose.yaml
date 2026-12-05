@@ -1,0 +1,26 @@
+name: plus-core-puller-test
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: puller-local-pass
+      MYSQL_DATABASE: plus_core_test
+    ports:
+      - "127.0.0.1:${PLUS_CORE_MYSQL_TEST_PORT:-13306}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ppuller-local-pass"]
+      interval: 2s
+      timeout: 2s
+      retries: 40
+  rabbitmq:
+    image: rabbitmq:4.1-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: puller
+      RABBITMQ_DEFAULT_PASS: puller-local-pass
+    ports:
+      - "127.0.0.1:${PLUS_CORE_RABBITMQ_TEST_PORT:-15672}:5672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 30

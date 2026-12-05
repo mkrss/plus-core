@@ -4,6 +4,7 @@ import (
 	"crypto/rc4"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"math"
 	"math/rand"
 	"net/url"
@@ -18,7 +19,8 @@ const (
 )
 
 type Rc4Cipher struct {
-	Key string `json:"key" yaml:"key"`
+	Key               string `json:"key" yaml:"key"`
+	allowLegacyCipher bool
 }
 
 type Rc4CipherConfig Rc4Cipher
@@ -27,11 +29,20 @@ func NewRc4Cipher(key string) *Rc4Cipher {
 	return &Rc4Cipher{Key: key}
 }
 
+// NewRc4CipherWithLegacyCompatibility enables obsolete RC4 operations only for
+// controlled migration. New systems should use an authenticated cipher.
+func NewRc4CipherWithLegacyCompatibility(key string) *Rc4Cipher {
+	return &Rc4Cipher{Key: key, allowLegacyCipher: true}
+}
+
 func (r *Rc4Cipher) String() string {
 	return CryptoRC4Name
 }
 
 func (r *Rc4Cipher) Encrypt(plaintext string) (string, error) {
+	if !r.allowLegacyCipher {
+		return "", errors.New("rc4: disabled; use an authenticated cipher")
+	}
 	c, err := rc4.NewCipher([]byte(r.Key))
 	if err != nil {
 		return "", err
@@ -43,6 +54,9 @@ func (r *Rc4Cipher) Encrypt(plaintext string) (string, error) {
 }
 
 func (r *Rc4Cipher) Decrypt(ciphertext string) ([]byte, error) {
+	if !r.allowLegacyCipher {
+		return nil, errors.New("rc4: disabled; use an authenticated cipher")
+	}
 	src, err := base64.StdEncoding.DecodeString(ciphertext)
 	if err != nil {
 		return nil, err
@@ -103,6 +117,9 @@ func (r *Rc4Cipher) decrypt(ciphertext string) ([]byte, error) {
 
 // Rc4ClientEncrypt Client RC4 Config file Encrypt
 func (r *Rc4Cipher) Rc4ClientEncrypt(plaintext string) (string, error) {
+	if !r.allowLegacyCipher {
+		return "", errors.New("rc4: disabled; use an authenticated cipher")
+	}
 	bw := make([]byte, 0)
 	pad := []uint8{2, 0, 0, 0}
 	bw = append(bw, pad...)
@@ -126,13 +143,22 @@ func (r *Rc4Cipher) Rc4ClientEncrypt(plaintext string) (string, error) {
 
 // Rc4ClientDecrypt Client RC4 Config file Decrypt
 func (r *Rc4Cipher) Rc4ClientDecrypt(ciphertext string) (string, error) {
+	if !r.allowLegacyCipher {
+		return "", errors.New("rc4: disabled; use an authenticated cipher")
+	}
 	src, err := base64.StdEncoding.DecodeString(ciphertext)
 	if err != nil {
 		return "", err
 	}
+	if len(src) < 20 {
+		return "", errors.New("rc4: ciphertext is too short")
+	}
 	key := make([]uint8, 16)
 	for i := 0; i < 16; i++ {
 		s := src[i+4]
+		if s == 0 {
+			return "", errors.New("rc4: malformed ciphertext key material")
+		}
 		key[i] = (s ^ salt) % s
 	}
 	c, err := rc4.NewCipher(key)

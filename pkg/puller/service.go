@@ -24,17 +24,15 @@ func NewPullerService(cfg config.PullerConfig, db gdb.DB, mqProducer mq.Producer
 		case "TEST":
 			disp.Register("TEST", adapter.NewTestAdapter())
 		}
-
-		cursorRepo := cursor.NewMysqlCursorRepo(db)
-		pullWorker := worker.NewPullWorker(disp, mqProducer)
-
-		return &PullerService{
-			Scheduler: &scheduler.Scheduler{
-				Dispatcher: disp,
-				CursorRepo: cursorRepo,
-				Worker:     pullWorker,
-			},
-		}
 	}
-	return nil
+	if len(cfg.Vendors) == 0 {
+		return nil
+	}
+	return &PullerService{
+		Scheduler: &scheduler.Scheduler{
+			Dispatcher: disp,
+			CursorRepo: cursor.NewMysqlCursorRepo(db),
+			Worker:     worker.NewPullWorker(disp, mqProducer),
+		},
+	}
 }

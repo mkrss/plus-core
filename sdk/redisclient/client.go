@@ -92,6 +92,9 @@ func ValidateConfig(cfg *config.RedisOptions) error {
 	if cfg == nil {
 		return gerror.New("redis configuration is nil")
 	}
+	if cfg.TLSSkipVerify || (cfg.TLSConfig != nil && cfg.TLSConfig.InsecureSkipVerify) {
+		return gerror.New("Redis TLS certificate verification cannot be disabled")
+	}
 	addresses := splitAddresses(cfg.Address)
 	if len(addresses) == 0 {
 		return gerror.New("redis address is required")
@@ -140,9 +143,6 @@ func makeTLSConfig(cfg *config.RedisOptions) *tls.Config {
 	}
 	if tlsConfig == nil && (cfg.TLS || cfg.TLSSkipVerify) {
 		tlsConfig = &tls.Config{MinVersion: tls.VersionTLS12}
-	}
-	if tlsConfig != nil && cfg.TLSSkipVerify {
-		tlsConfig.InsecureSkipVerify = true
 	}
 	return tlsConfig
 }

@@ -35,7 +35,7 @@ func newRedisTestClient(t *testing.T) *redis.Client {
 	t.Helper()
 	addr := strings.TrimSpace(os.Getenv("PLUS_CORE_REDIS_TEST_ADDR"))
 	if addr == "" {
-		t.Skip("set PLUS_CORE_REDIS_TEST_ADDR to run Redis integration tests")
+		t.Fatal("PLUS_CORE_REDIS_TEST_ADDR is required; run tests/redis-sentinel/run-integration.sh")
 	}
 	db := 0
 	if rawDB := os.Getenv("PLUS_CORE_REDIS_TEST_DB"); rawDB != "" {

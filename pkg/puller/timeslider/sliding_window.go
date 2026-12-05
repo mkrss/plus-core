@@ -88,8 +88,14 @@ func SlidingWindow(
 				windowEnd = endTime
 			}
 			start, end := windowStart, windowEnd
-			taskCh <- func() taskResult {
+			task := func() taskResult {
 				return executeWithRetry(ctx, start, end, config, callback)
+			}
+			select {
+			case taskCh <- task:
+			case <-ctx.Done():
+				close(taskCh)
+				return
 			}
 		}
 		close(taskCh)
@@ -133,34 +139,42 @@ func executeWithRetry(
 
 	spanCtx, span := gtrace.NewSpan(ctx, "SlidingWindowExecute")
 	defer span.End()
+	counter, metricErr := gmetric.GetGlobalProvider().Meter(gmetric.MeterOption{}).Counter("timeslider.window.duration", gmetric.MetricOption{})
+	var lastErr error
 
 	for attempt := 0; attempt <= config.RetryPolicy.MaxRetries; attempt++ {
+		if err := spanCtx.Err(); err != nil {
+			return taskResult{Err: err}
+		}
 		subCtx, cancel := context.WithTimeout(spanCtx, config.TimeoutPerWindow)
 		start := time.Now()
 
-		result, err := callback(subCtx, windowStart, windowEnd)
+		result, callbackErr := callback(subCtx, windowStart, windowEnd)
 		duration := time.Since(start)
 
 		cancel()
-
-		//gmetric.GetDefault().Timer("timeslider.window.duration").Set(duration.Seconds())
-		//if err == nil {
-		//	return taskResult{Result: result, Err: nil}
-		//}
-		counter, err := gmetric.GetGlobalProvider().Meter(gmetric.MeterOption{}).Counter("timeslider.window.duration", gmetric.MetricOption{})
-		if err != nil {
-			return taskResult{Result: result, Err: nil}
+		if metricErr == nil {
+			counter.Add(ctx, duration.Seconds())
 		}
-		counter.Add(ctx, duration.Seconds())
-		g.Log().Warningf(ctx, "SlidingWindow attempt=%d failed window[%s~%s]: %v", attempt+1, windowStart.Format(time.RFC3339), windowEnd.Format(time.RFC3339), err)
-		span.RecordError(err)
+		if callbackErr == nil {
+			return taskResult{Result: result}
+		}
+		lastErr = callbackErr
+		g.Log().Warningf(ctx, "SlidingWindow attempt=%d failed window[%s~%s]: %v", attempt+1, windowStart.Format(time.RFC3339), windowEnd.Format(time.RFC3339), callbackErr)
+		span.RecordError(callbackErr)
 
 		if attempt < config.RetryPolicy.MaxRetries {
-			time.Sleep(config.RetryPolicy.RetryDelay)
+			timer := time.NewTimer(config.RetryPolicy.RetryDelay)
+			select {
+			case <-timer.C:
+			case <-spanCtx.Done():
+				timer.Stop()
+				return taskResult{Err: spanCtx.Err()}
+			}
 		}
 	}
 
-	return taskResult{Result: nil, Err: fmt.Errorf("failed after retries window[%s~%s]", windowStart, windowEnd)}
+	return taskResult{Err: fmt.Errorf("failed after retries window[%s~%s]: %w", windowStart, windowEnd, lastErr)}
 }
 
 // 聚合错误信息

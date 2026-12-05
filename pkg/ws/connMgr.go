@@ -114,8 +114,11 @@ func (connMgr *ConnManager) jobWorkerMain(bucketIdx int) {
 		select {
 		case pushJob = <-connMgr.jobChan[bucketIdx]: // 从Bucket的job queue取出一个任务
 			GetStats().PushJobPendingDesc()
-			if pushJob.pushType == PushTypeAll {
+			switch pushJob.pushType {
+			case PushTypeAll:
 				bucket.PushAll(pushJob.wsMsg)
+			case PushTypeRoom:
+				bucket.PushRoom(pushJob.roomId, pushJob.wsMsg)
 			}
 		}
 	}
@@ -194,6 +197,7 @@ func (connMgr *ConnManager) PushRoom(roomId string, items *MessageReq) (err erro
 
 	select {
 	case connMgr.dispatchChan <- pushJob:
+		GetStats().DispatchPendingIncr()
 		GetStats().DispatchTotalIncr(1)
 	default:
 		GetStats().DispatchFailNumIncr(1)

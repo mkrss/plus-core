@@ -1,6 +1,7 @@
 package tus
 
 import (
+	"context"
 	"errors"
 	"github.com/gogf/gf/v2/os/glog"
 	"github.com/mkrss/plus-core/core/v2/logger"
@@ -29,6 +30,8 @@ type Config struct {
 	// DisableTermination indicates whether the server will refuse termination
 	// requests of the uploaded file, by not mounting the DELETE handler.
 	DisableTermination bool `yaml:"disableTermination" json:"disable_termination"`
+	// AllowedOrigins controls browser access to TUS endpoints. An empty list disables CORS.
+	AllowedOrigins []string `yaml:"allowedOrigins" json:"allowed_origins"`
 	// NotifyCompleteUploads indicates whether sending notifications about
 	// completed uploads using the CompleteUploads channel should be enabled.
 	NotifyCompleteUploads bool `yaml:"notifyCompleteUploads" json:"notify_complete_uploads"`
@@ -52,6 +55,9 @@ type Config struct {
 	// Otherwise, the HTTP request will be aborted. This can be used to implement
 	// validation of upload metadata, etc.
 	PreUploadCreateCallback func(hook HookEvent) error `yaml:"-" json:"-"`
+	// AuthorizeUpload is invoked before an existing upload is read, modified,
+	// downloaded, or terminated. Applications should enforce owner/tenant access.
+	AuthorizeUpload func(ctx context.Context, id string, hook HookEvent) error `yaml:"-" json:"-"`
 	// PreFinishResponseCallback will be invoked after an upload is completed but before
 	// a response is returned to the client. Error responses from the callback will be passed
 	// back to the client. This can be used to implement post-processing validation.

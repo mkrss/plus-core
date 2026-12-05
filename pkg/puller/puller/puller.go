@@ -23,25 +23,29 @@ func ExecutePullTask(ctx context.Context, cfg PullTaskConfig, handler PullHandle
 		TimeoutPerWindow: cfg.TimeoutPerWindow,
 	}
 
-	var allResults []WindowPullResult
-
 	results, err := timeslider.SlidingWindow(ctx, cfg.StartTime, cfg.EndTime, sliderCfg, func(ctx context.Context, windowStart, windowEnd time.Time) ([]interface{}, error) {
 		data, err := handler(ctx, cfg.Vendor, windowStart, windowEnd)
 		if err != nil {
 			return nil, err
 		}
-		allResults = append(allResults, WindowPullResult{
+		windowResult := WindowPullResult{
 			Vendor:      cfg.Vendor,
 			WindowStart: windowStart,
 			WindowEnd:   windowEnd,
 			Records:     data,
-		})
-		return data, nil
+		}
+		return []interface{}{windowResult}, nil
 	})
 
+	allResults := make([]WindowPullResult, 0, len(results))
+	for _, result := range results {
+		if windowResult, ok := result.(WindowPullResult); ok {
+			allResults = append(allResults, windowResult)
+		}
+	}
 	if err != nil {
 		return allResults, fmt.Errorf("pull failed: %w", err)
 	}
-	glog.Debug(ctx, "results:", results)
+	glog.Debug(ctx, "pull completed windows:", len(allResults))
 	return allResults, nil
 }

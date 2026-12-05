@@ -67,6 +67,22 @@ func (e *Cache) Set(ctx context.Context, key string, val interface{}, expire int
 	return e.store.Set(ctx, e.getPrefixKey(key), val, expire)
 }
 
+// SetIfNotExist atomically sets a value when the key is absent. Stores that do
+// not implement this capability return an error instead of falling back to a
+// racy Get followed by Set.
+func (e *Cache) SetIfNotExist(ctx context.Context, key string, val interface{}, duration time.Duration) (bool, error) {
+	if e.store == nil {
+		return false, fmt.Errorf("cache store is nil")
+	}
+	store, ok := e.store.(interface {
+		SetIfNotExist(context.Context, string, interface{}, time.Duration) (bool, error)
+	})
+	if !ok {
+		return false, fmt.Errorf("cache store %q does not support atomic SetIfNotExist", e.store.String())
+	}
+	return store.SetIfNotExist(ctx, e.getPrefixKey(key), val, duration)
+}
+
 // Del delete key in cache
 func (e *Cache) Del(ctx context.Context, key string) error {
 	return e.store.Del(ctx, e.getPrefixKey(key))

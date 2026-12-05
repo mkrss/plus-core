@@ -93,6 +93,11 @@ func (r *Redis) Set(ctx context.Context, key string, val interface{}, expire int
 	return r.client.Set(ctx, key, val, time.Duration(expire)*time.Second).Err()
 }
 
+// SetIfNotExist atomically claims a key until duration expires.
+func (r *Redis) SetIfNotExist(ctx context.Context, key string, val interface{}, duration time.Duration) (bool, error) {
+	return r.client.SetNX(ctx, key, val, duration).Result()
+}
+
 // Del delete key in redis
 func (r *Redis) Del(ctx context.Context, key string) error {
 	return r.client.Del(ctx, key).Err()

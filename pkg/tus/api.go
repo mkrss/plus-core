@@ -1,10 +1,12 @@
 package tus
 
 import (
-	"github.com/gogf/gf/v2/net/ghttp"
+	"context"
 	"io"
 	"net/http"
 	"strconv"
+
+	"github.com/gogf/gf/v2/net/ghttp"
 )
 
 // PostFile creates a new file upload using the datastore after validating the
@@ -39,6 +41,12 @@ func (u *Uploader) PostFile(r *ghttp.Request) {
 	var sizeIsDeferred bool
 	var partialUploads []Upload
 	if isFinal {
+		for _, partialID := range partialUploadIDs {
+			if err := u.authorizeUpload(ctx, partialID, r); err != nil {
+				u.sendError(r, err)
+				return
+			}
+		}
 		// A final upload must not contain a chunk within the creation request
 		if containsChunk {
 			u.sendError(r, ErrModifyFinal)
@@ -161,6 +169,10 @@ func (u *Uploader) HeadFile(r *ghttp.Request) {
 		u.sendError(r, err)
 		return
 	}
+	if err := u.authorizeUpload(ctx, id, r); err != nil {
+		u.sendError(r, err)
+		return
+	}
 
 	if u.composer.UsesLocker {
 		lock, err := u.lockUpload(id)
@@ -236,6 +248,10 @@ func (u *Uploader) PatchFile(r *ghttp.Request) {
 
 	id, err := extractIDFromPath(r.URL.Path)
 	if err != nil {
+		u.sendError(r, err)
+		return
+	}
+	if err := u.authorizeUpload(ctx, id, r); err != nil {
 		u.sendError(r, err)
 		return
 	}
@@ -324,6 +340,10 @@ func (u *Uploader) GetFile(r *ghttp.Request) {
 		u.sendError(r, err)
 		return
 	}
+	if err := u.authorizeUpload(ctx, id, r); err != nil {
+		u.sendError(r, err)
+		return
+	}
 
 	if u.composer.UsesLocker {
 		lock, err := u.lockUpload(id)
@@ -390,6 +410,10 @@ func (u *Uploader) DelFile(r *ghttp.Request) {
 		u.sendError(r, err)
 		return
 	}
+	if err := u.authorizeUpload(ctx, id, r); err != nil {
+		u.sendError(r, err)
+		return
+	}
 
 	if u.composer.UsesLocker {
 		lock, err := u.lockUpload(id)
@@ -423,4 +447,14 @@ func (u *Uploader) DelFile(r *ghttp.Request) {
 	}
 
 	u.sendResp(r, http.StatusNoContent)
+}
+
+func (u *Uploader) authorizeUpload(ctx context.Context, id string, r *ghttp.Request) error {
+	if u.config.AuthorizeUpload == nil {
+		return nil
+	}
+	if err := u.config.AuthorizeUpload(ctx, id, newHookEvent(FileInfo{ID: id}, r)); err != nil {
+		return ErrUploadNotAuthorized
+	}
+	return nil
 }

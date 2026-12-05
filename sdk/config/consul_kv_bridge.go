@@ -33,16 +33,23 @@ type ConsulKVBridge struct {
 	lastCfg map[string]any
 }
 
+const maxConsulResponseSize = 4 << 20
+
 func NewConsulKVBridge(addr, key, token string, wait time.Duration) *ConsulKVBridge {
 	if wait <= 0 {
 		wait = 60 * time.Second
 	}
 	return &ConsulKVBridge{
-		addr:   strings.TrimRight(addr, "/"),
-		key:    strings.TrimLeft(key, "/"),
-		token:  token,
-		wait:   wait,
-		client: &http.Client{Timeout: wait + 10*time.Second},
+		addr:  strings.TrimRight(addr, "/"),
+		key:   strings.TrimLeft(key, "/"),
+		token: token,
+		wait:  wait,
+		client: &http.Client{
+			Timeout: wait + 10*time.Second,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		},
 	}
 }
 
@@ -55,9 +62,28 @@ func (c *ConsulKVBridge) Provider(ctx context.Context) interface{} {
 	}
 	copy := make(map[string]any, len(c.lastCfg))
 	for key, value := range c.lastCfg {
-		copy[key] = value
+		copy[key] = cloneConfigValue(value)
 	}
 	return copy
+}
+
+func cloneConfigValue(value any) any {
+	switch typed := value.(type) {
+	case map[string]any:
+		clone := make(map[string]any, len(typed))
+		for key, nested := range typed {
+			clone[key] = cloneConfigValue(nested)
+		}
+		return clone
+	case []any:
+		clone := make([]any, len(typed))
+		for index, nested := range typed {
+			clone[index] = cloneConfigValue(nested)
+		}
+		return clone
+	default:
+		return value
+	}
 }
 
 // Watcher 供 Bootstrap.Watchers 使用：监听KV变化并在变化时调用 onChange
@@ -93,6 +119,10 @@ func (c *ConsulKVBridge) Watcher(ctx context.Context, onChange func()) error {
 }
 
 func (c *ConsulKVBridge) blockingGet(ctx context.Context, lastIndex uint64) (uint64, map[string]any, error) {
+	baseURL, err := url.Parse(c.addr)
+	if err != nil || (baseURL.Scheme != "http" && baseURL.Scheme != "https") || baseURL.Host == "" || baseURL.User != nil {
+		return 0, nil, errors.New("invalid Consul endpoint")
+	}
 	q := url.Values{}
 	if lastIndex > 0 {
 		q.Set("index", strconv.FormatUint(lastIndex, 10))
@@ -115,14 +145,16 @@ func (c *ConsulKVBridge) blockingGet(ctx context.Context, lastIndex uint64) (uin
 		return headerIndex(resp.Header.Get("X-Consul-Index")), nil, nil
 	}
 	if resp.StatusCode != http.StatusOK {
-		b, _ := io.ReadAll(resp.Body)
-		return 0, nil, errors.New(string(b))
+		return 0, nil, fmt.Errorf("Consul KV request returned HTTP %d", resp.StatusCode)
 	}
 	idx := headerIndex(resp.Header.Get("X-Consul-Index"))
 	// Consul KV API返回数组，元素含Value通常为base64
-	b, err := io.ReadAll(resp.Body)
+	b, err := io.ReadAll(io.LimitReader(resp.Body, maxConsulResponseSize+1))
 	if err != nil {
 		return 0, nil, err
+	}
+	if len(b) > maxConsulResponseSize {
+		return 0, nil, errors.New("Consul KV response exceeds size limit")
 	}
 	// 兼容返回为数组或对象的情况
 	var obj any

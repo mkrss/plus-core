@@ -86,10 +86,15 @@ func TestMakeTLSConfig(t *testing.T) {
 		}
 	})
 
-	t.Run("skip verify is explicit", func(t *testing.T) {
-		got := makeTLSConfig(&config.RedisOptions{Config: gredis.Config{TLSSkipVerify: true}})
-		if got == nil || !got.InsecureSkipVerify {
-			t.Fatalf("makeTLSConfig() = %#v; want InsecureSkipVerify", got)
+}
+
+func TestValidateConfigRejectsInsecureTLS(t *testing.T) {
+	for _, cfg := range []*config.RedisOptions{
+		{Config: gredis.Config{Address: "127.0.0.1:6379", TLSSkipVerify: true}},
+		{Config: gredis.Config{Address: "127.0.0.1:6379", TLSConfig: &tls.Config{InsecureSkipVerify: true}}},
+	} {
+		if err := ValidateConfig(cfg); err == nil {
+			t.Fatal("ValidateConfig() accepted TLS with certificate verification disabled")
 		}
-	})
+	}
 }

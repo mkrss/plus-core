@@ -1,34 +1,27 @@
-# Local Redis Sentinel integration fixture
+# Redis Sentinel integration fixture
 
 This fixture starts one Redis primary, two replicas, and three Sentinel nodes.
-It binds ports only on `127.0.0.1`; its fixed passwords are disposable test credentials.
+It binds disposable test ports to `127.0.0.1`. The Go SDK tests run inside the
+Compose network because Sentinel advertises the Redis container addresses.
 
-From the `plus-core` repository root:
+From the repository root, run the dedicated suite:
 
 ```sh
-set -e
-docker compose -f tests/redis-sentinel/compose.yaml up -d --wait
-export PLUS_CORE_REDIS_TEST_SENTINEL_ADDRS=127.0.0.1:26379,127.0.0.1:26380,127.0.0.1:26381
-export PLUS_CORE_REDIS_TEST_MASTER_NAME=plus-core-test
-export PLUS_CORE_REDIS_TEST_USERNAME=default
-export PLUS_CORE_REDIS_TEST_PASSWORD=redis-local-pass
-export PLUS_CORE_REDIS_TEST_SENTINEL_PASSWORD=sentinel-local-pass
-export PLUS_CORE_REDIS_TEST_DB=7
-export PLUS_CORE_REDIS_TEST_ADDR=127.0.0.1:26379
-cd core && go test ./... -count=1
-cd ../pkg && go test ./... -count=1
-cd ../sdk && go test ./... -count=1
-cd ..
-docker compose -f tests/redis-sentinel/compose.yaml down -v
+tests/redis-sentinel/run-integration.sh
 ```
 
-`PLUS_CORE_REDIS_TEST_ADDR` is retained as the opt-in switch for the existing
-bucket integration tests. When Sentinel addresses are present, those tests also
-use Sentinel discovery. The integration suite covers both SDK cache parsers,
-the Redis locker, data and Sentinel authentication, DB selection, the bucket
-operations, the `HashDel` regression, and a forced Sentinel failover with a
-write acknowledged by a replica before promotion. It also checks that cache and
-locker wrappers can share a client without closing the caller-owned pool, and
-that native go-redis applies the default/configured `MaxActive` connection cap.
+The script starts the Redis 7.4 services, supplies every required test
+parameter, runs all SDK packages, and removes containers and volumes on exit.
+The Redis integration tests fail if their required environment variables are
+missing; they do not silently skip.
 
-Do not use this fixture's passwords or configuration outside local tests.
+Default host mappings are Redis `16379`–`16381` and Sentinel `26379`–`26381`.
+Set `PLUS_CORE_REDIS_PRIMARY_PORT`, `PLUS_CORE_REDIS_REPLICA_1_PORT`, and
+`PLUS_CORE_REDIS_REPLICA_2_PORT` before running the script if those ports are
+already in use. Test clients connect to Docker service names internally, so
+host port changes do not alter the test parameters.
+
+The suite exercises Redis bucket operations, GoFrame and native cache clients,
+Redis locks, incorrect password rejection, DB selection, shared client
+lifecycle, Sentinel failover, and post-failover reads and writes. The local
+fixture credentials are disposable and must not be used outside tests.

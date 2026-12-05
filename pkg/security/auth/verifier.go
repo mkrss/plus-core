@@ -8,6 +8,8 @@ import (
 	"github.com/mkrss/plus-core/core/v2/logger"
 	"github.com/mkrss/plus-core/pkg/v2/security"
 	"io"
+	"net"
+	"time"
 )
 
 type Verifier struct {
@@ -18,7 +20,12 @@ type Verifier struct {
 	strategy security.SignatureStrategy
 }
 
+const maxSignedRequestBody = 1 << 20
+
 func NewVerifier(config *Config) *Verifier {
+	if config == nil {
+		return &Verifier{}
+	}
 	return &Verifier{
 		config:   config,
 		cache:    config.Cache,
@@ -29,11 +36,17 @@ func NewVerifier(config *Config) *Verifier {
 }
 
 func (v *Verifier) VerifyRequest(r *ghttp.Request) error {
+	if v == nil || v.config == nil || r == nil || v.strategy == nil || v.config.GetSecretFunc == nil {
+		return ErrInvalidVerifierConfig
+	}
 	key := r.Header.Get(v.config.APIKeyHeader)
 	sig := r.Header.Get(v.config.SignatureHeader)
 	tsStr := r.Header.Get(v.config.TimestampHeader)
 	traceID := r.Header.Get(v.traceKey)
 	clientIP := r.RemoteAddr
+	if host, _, err := net.SplitHostPort(clientIP); err == nil {
+		clientIP = host
+	}
 	ctx := r.GetCtx()
 
 	if v.config.EnableIPBan && v.isBanned(ctx, clientIP) {
@@ -58,7 +71,10 @@ func (v *Verifier) VerifyRequest(r *ghttp.Request) error {
 		return ErrInvalidTimestamp
 	}
 
-	body, _ := io.ReadAll(r.Body)
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxSignedRequestBody+1))
+	if err != nil || len(body) > maxSignedRequestBody {
+		return ErrInvalidRequestBody
+	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
 
 	secret, err := v.getSecretFromKey(ctx, key)
@@ -74,14 +90,6 @@ func (v *Verifier) VerifyRequest(r *ghttp.Request) error {
 	//v.Debug(ctx, "signingString:", signingString)
 	//v.Debug(ctx, "secret:", secret)
 	//v.Debug(ctx, "sig:", sig)
-	if v.config.EnableReplayCheck && v.isReplay(ctx, sig, ts) {
-		if v.config.EnableIPBan {
-			v.trackFailure(ctx, clientIP)
-		}
-		v.log(ctx, "replay attack", traceID)
-		return ErrReplayAttack
-	}
-
 	if !v.strategy.Verify(signingString, secret, sig) {
 		if v.config.EnableIPBan {
 			v.trackFailure(ctx, clientIP)
@@ -90,10 +98,18 @@ func (v *Verifier) VerifyRequest(r *ghttp.Request) error {
 		return ErrSignatureMismatch
 	}
 
+	if v.config.EnableReplayCheck && v.isReplay(ctx, sig) {
+		v.log(ctx, "replay attack or replay store unavailable", traceID)
+		return ErrReplayAttack
+	}
+
 	return nil
 }
 
 func (v *Verifier) getSecretFromKey(ctx context.Context, apiKey string) (string, error) {
+	if v.config == nil || v.config.GetSecretFunc == nil {
+		return "", ErrInvalidAPIKey
+	}
 	secret, err := v.config.GetSecretFunc(ctx, apiKey)
 	if err != nil {
 		return "", err
@@ -116,30 +132,74 @@ func (v *Verifier) log(ctx context.Context, reason, traceID string) {
 	}
 }
 
-func (v *Verifier) isReplay(ctx context.Context, sig string, ts int64) bool {
+func (v *Verifier) isReplay(ctx context.Context, sig string) bool {
 	key := v.config.CachePrefix + "sig:" + sig
-
-	exists, _ := v.cache.Get(ctx, key)
-	if exists.Int() == 1 {
+	if v.cache == nil || v.config.ReplayTTL <= 0 {
 		return true
 	}
-	_ = v.cache.Set(ctx, key, 1, int(v.config.ReplayTTL))
-	return false
+	store, ok := v.cache.(interface {
+		SetIfNotExist(context.Context, string, interface{}, time.Duration) (bool, error)
+	})
+	if !ok {
+		return true
+	}
+	claimed, err := store.SetIfNotExist(ctx, key, 1, v.config.ReplayTTL)
+	return err != nil || !claimed
 }
 
 func (v *Verifier) trackFailure(ctx context.Context, ip string) {
 	key := v.config.CachePrefix + "ban:" + ip
 
-	failures, _ := v.cache.Increase(ctx, key)
-	if failures == 1 {
-		_ = v.cache.Expire(ctx, key, v.config.BanExpire)
+	if v.cache == nil {
+		return
 	}
-	if failures >= 5 {
-		_ = v.cache.Set(ctx, key+":block", 1, int(v.config.BanDuration))
+	store, ok := v.cache.(interface {
+		SetIfNotExist(context.Context, string, interface{}, time.Duration) (bool, error)
+	})
+	if !ok {
+		return
+	}
+	_, _ = store.SetIfNotExist(ctx, key, 0, v.banCounterTTL())
+	failures, err := v.cache.Increase(ctx, key)
+	if err != nil {
+		return
+	}
+	if failures == 1 {
+		_ = v.cache.Expire(ctx, key, v.banCounterTTL())
+	}
+	if failures >= 5 && v.config.BanDuration > 0 {
+		seconds := v.config.BanDuration / time.Second
+		if v.config.BanDuration%time.Second != 0 {
+			seconds++
+		}
+		_ = v.cache.Set(ctx, key+":block", 1, int(seconds))
 	}
 }
 
 func (v *Verifier) isBanned(ctx context.Context, ip string) bool {
-	val, _ := v.cache.Get(ctx, v.config.CachePrefix+"ban:"+ip+":block")
-	return val.String() == "1"
+	if v.cache == nil {
+		return true
+	}
+	key := v.config.CachePrefix + "ban:" + ip + ":block"
+	store, ok := v.cache.(interface {
+		SetIfNotExist(context.Context, string, interface{}, time.Duration) (bool, error)
+	})
+	if !ok {
+		return true
+	}
+	if _, err := store.SetIfNotExist(ctx, key, 0, v.banCounterTTL()); err != nil {
+		return true
+	}
+	val, err := v.cache.Get(ctx, key)
+	if err != nil {
+		return true
+	}
+	return val != nil && val.String() == "1"
+}
+
+func (v *Verifier) banCounterTTL() time.Duration {
+	if v.config.BanExpire > 0 {
+		return v.config.BanExpire
+	}
+	return 5 * time.Minute
 }

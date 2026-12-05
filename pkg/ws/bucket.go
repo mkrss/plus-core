@@ -111,6 +111,16 @@ func (bucket *Bucket) PushAll(wsMsg *Message) {
 	}
 }
 
+// PushRoom sends a message to the connections currently registered in a room.
+func (bucket *Bucket) PushRoom(roomId string, wsMsg *Message) {
+	bucket.rwMutex.RLock()
+	room := bucket.rooms[roomId]
+	bucket.rwMutex.RUnlock()
+	if room != nil {
+		room.Push(wsMsg)
+	}
+}
+
 // PushByCid 根据CID 给用户推送消息
 func (bucket *Bucket) PushByCid(connId uint64, wsMsg *Message) (err error) {
 	var (

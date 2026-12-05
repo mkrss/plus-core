@@ -34,6 +34,7 @@ func NewMQProducer(ctx context.Context, url string) (*MQProducer, error) {
 		conn,
 		rabbitmq.WithPublisherOptionsLogging,
 		rabbitmq.WithPublisherOptionsExchangeName(ExchangeName),
+		rabbitmq.WithPublisherOptionsExchangeKind(ExchangeType),
 		rabbitmq.WithPublisherOptionsExchangeDeclare,
 	)
 	if err != nil {

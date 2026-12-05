@@ -29,7 +29,10 @@ func (u *Uploader) Middleware(r *ghttp.Request) {
 	header := r.Response.Header()
 
 	if origin := r.Header.Get("Origin"); origin != "" {
-		header.Set("Access-Control-Allow-Origin", origin)
+		if u.allowedOrigin(origin) {
+			header.Set("Access-Control-Allow-Origin", origin)
+		}
+		header.Add("Vary", "Origin")
 
 		if r.Method == "OPTIONS" {
 			allowedMethods := "POST, HEAD, PATCH, OPTIONS"
@@ -89,4 +92,13 @@ func (u *Uploader) Middleware(r *ghttp.Request) {
 
 	// Proceed with routing the request
 	r.Middleware.Next()
+}
+
+func (u *Uploader) allowedOrigin(origin string) bool {
+	for _, allowed := range u.config.AllowedOrigins {
+		if allowed == origin {
+			return true
+		}
+	}
+	return false
 }

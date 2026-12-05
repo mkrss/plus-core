@@ -9,39 +9,44 @@ import (
 	"github.com/mkrss/plus-core/pkg/v2/response"
 	"github.com/mkrss/plus-core/pkg/v2/security"
 	"io"
+	"net/http"
 )
 
-var insCrypto = crypto{}
+const maxEncryptedRequestBody = 1 << 20
 
 type crypto struct {
 	Cipher security.Crypto
 }
 
 func Crypto(cipher security.Crypto) *crypto {
-	insCrypto.Cipher = cipher
-	return &insCrypto
+	return &crypto{Cipher: cipher}
 }
 
 // DecryptRequest 解密请求数据
 func (c *crypto) DecryptRequest(r *ghttp.Request) {
 	ctx := r.GetCtx()
-	var (
-		err error
-	)
-	buf, err := io.ReadAll(r.Request.Body)
-	if err != nil {
-		glog.Error(ctx, "Crypto io.ReadAll Request.Body err", err)
+	if c.Cipher == nil {
+		r.Response.WriteStatus(http.StatusInternalServerError, "encryption is not configured")
+		r.Exit()
+		return
+	}
+	buf, err := io.ReadAll(io.LimitReader(r.Request.Body, maxEncryptedRequestBody+1))
+	if err != nil || len(buf) > maxEncryptedRequestBody {
+		r.Response.WriteStatus(http.StatusBadRequest, "invalid encrypted payload")
+		r.Exit()
+		return
 	}
 	ciphertext := string(buf)
 	//glog.Debug(ctx, "raw request:", ciphertext)
 	decrypt, err := c.Cipher.Decrypt(ciphertext)
 	if err != nil {
-		glog.Errorf(ctx, "RsaDecrypt error:%v", err)
-	} else {
-		//glog.Debug(ctx, "request Decrypt:", decrypt)
-		r.Request.Body = io.NopCloser(bytes.NewReader(decrypt))
-		r.Request.ContentLength = int64(len(decrypt))
+		glog.Warning(ctx, "request payload decryption failed")
+		r.Response.WriteStatus(http.StatusBadRequest, "invalid encrypted payload")
+		r.Exit()
+		return
 	}
+	r.Request.Body = io.NopCloser(bytes.NewReader(decrypt))
+	r.Request.ContentLength = int64(len(decrypt))
 }
 
 // EncryptResponse 加密响应数据

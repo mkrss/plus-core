@@ -51,7 +51,7 @@ func TestDecrypt(t *testing.T) {
 		{"159054a86e3bfb85b5f1991cdb07645e", 128, "awI/NII7GQBp+P+xhXyWUkdrBbSVWRgMh1Ot8pfHrNU0ig+X3bH1SEMWMDiIerhwevvw6rV0VN/Q7Jv8lRtzbHE=", "这是测试aes-ctr加密内容128.#$5.*x,time:1653634619"},
 	}
 	for _, test := range tests {
-		aes, err := NewAesCipher(test.key, test.nBits)
+		aes, err := NewAesCipherWithLegacyCompatibility(test.key, test.nBits)
 		if err != nil {
 			t.Error("NewCipher err", err)
 		}

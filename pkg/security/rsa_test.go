@@ -14,11 +14,11 @@ const (
 )
 
 func TestRsaEncryptAndDecrypt(t *testing.T) {
-	c, err := NewRsaCipher(ServerRsaPublicKey, ClientRsaPrivateKey)
+	c, err := NewRsaCipherWithLegacyCompatibility(ServerRsaPublicKey, ClientRsaPrivateKey)
 	if err != nil {
 		t.Error("Client NewRsaCiphers err", err)
 	}
-	s, err := NewRsaCipher(ClientRsaPublicKey, ServerRsaPrivateKey)
+	s, err := NewRsaCipherWithLegacyCompatibility(ClientRsaPublicKey, ServerRsaPrivateKey)
 	if err != nil {
 		t.Error("Server NewRsaCiphers err", err)
 	}
@@ -58,7 +58,7 @@ func TestRsaEncryptAndDecrypt(t *testing.T) {
 
 func BenchmarkRsaEncryptAndDecrypt(b *testing.B) {
 	plaintext := "这是测试RSA加密内容256.#$5.*x,time:1653634619"
-	c, err := NewRsaCipher(ServerRsaPublicKey, ServerRsaPrivateKey)
+	c, err := NewRsaCipherWithLegacyCompatibility(ServerRsaPublicKey, ServerRsaPrivateKey)
 	if err != nil {
 		b.Error("RSA NewRsaCipher err", err)
 	}
