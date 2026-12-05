@@ -1,7 +1,7 @@
 package ip
 
 import (
-	"github.com/jxo-me/plus-core/pkg/v2"
+	"github.com/mkrss/plus-core/pkg/v2"
 	"golang.org/x/time/rate"
 	"sync"
 )

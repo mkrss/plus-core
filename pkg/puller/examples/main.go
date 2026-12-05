@@ -3,9 +3,9 @@ package examples
 import (
 	"context"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/jxo-me/plus-core/pkg/v2/puller"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/config"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/mq"
+	"github.com/mkrss/plus-core/pkg/v2/puller"
+	"github.com/mkrss/plus-core/pkg/v2/puller/config"
+	"github.com/mkrss/plus-core/pkg/v2/puller/mq"
 	"time"
 )
 

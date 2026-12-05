@@ -1,6 +1,6 @@
 package queue
 
-import "github.com/jxo-me/rabbitmq-go"
+import "github.com/mkrss/rabbitmq-go"
 
 // GetDefaultClientOptions describes the options that will be used when a value isn't provided
 func GetDefaultClientOptions(queueName string) ClientOptions {

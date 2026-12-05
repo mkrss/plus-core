@@ -3,7 +3,7 @@ package tus
 import (
 	"errors"
 	"github.com/gogf/gf/v2/os/glog"
-	"github.com/jxo-me/plus-core/core/v2/logger"
+	"github.com/mkrss/plus-core/core/v2/logger"
 	"net/url"
 	"os"
 )

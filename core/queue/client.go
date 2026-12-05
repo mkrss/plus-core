@@ -1,6 +1,6 @@
 package queue
 
-import "github.com/jxo-me/rabbitmq-go"
+import "github.com/mkrss/rabbitmq-go"
 
 // ExchangeOptions are used to configure an exchange.
 // If the Passive flag is set, the client will only check if the exchange exists on the server

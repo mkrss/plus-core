@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/jxo-me/plus-core/pkg/v2/puller/cursor"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/dispatcher"
-	"github.com/jxo-me/plus-core/pkg/v2/puller/worker"
+	"github.com/mkrss/plus-core/pkg/v2/puller/cursor"
+	"github.com/mkrss/plus-core/pkg/v2/puller/dispatcher"
+	"github.com/mkrss/plus-core/pkg/v2/puller/worker"
 )
 
 type Scheduler struct {

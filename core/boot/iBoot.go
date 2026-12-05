@@ -2,8 +2,8 @@ package boot
 
 import (
 	"context"
-	"github.com/jxo-me/plus-core/core/v2/app"
-	"github.com/jxo-me/plus-core/core/v2/queue"
+	"github.com/mkrss/plus-core/core/v2/app"
+	"github.com/mkrss/plus-core/core/v2/queue"
 )
 
 type BootFunc func(ctx context.Context, app app.IRuntime) error

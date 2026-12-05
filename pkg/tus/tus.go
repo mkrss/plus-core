@@ -3,7 +3,7 @@ package tus
 import (
 	"context"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/jxo-me/plus-core/core/v2/logger"
+	"github.com/mkrss/plus-core/core/v2/logger"
 	"io"
 	"math"
 	"strconv"
