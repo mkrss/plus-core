@@ -5,10 +5,10 @@ import (
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/database/gredis"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/jxo-me/plus-core/pkg/v2/security"
-	"github.com/jxo-me/plus-core/pkg/v2/ws"
-	"github.com/jxo-me/plus-core/sdk/v2/send/telegram"
-	"github.com/jxo-me/rabbitmq-go"
+	"github.com/mkrss/plus-core/pkg/v2/security"
+	"github.com/mkrss/plus-core/pkg/v2/ws"
+	"github.com/mkrss/plus-core/sdk/v2/send/telegram"
+	"github.com/mkrss/rabbitmq-go"
 	"time"
 )
 

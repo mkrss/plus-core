@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/go-redsync/redsync/v4"
-	"github.com/jxo-me/plus-core/core/v2/locker"
+	"github.com/mkrss/plus-core/core/v2/locker"
 )
 
 // NewLocker 创建对应上下文分布式锁

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jxo-me/plus-core/core/v2/app"
+	"github.com/mkrss/plus-core/core/v2/app"
 )
 
 type dummyApp struct{ app.IRuntime }

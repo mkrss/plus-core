@@ -3,9 +3,9 @@ package parsing
 import (
 	"github.com/go-redsync/redsync/v4"
 	"github.com/go-redsync/redsync/v4/redis/goredis/v9"
-	lockerLib "github.com/jxo-me/plus-core/core/v2/locker"
-	"github.com/jxo-me/plus-core/sdk/v2/config"
-	redisLocker "github.com/jxo-me/plus-core/sdk/v2/locker/redis"
+	lockerLib "github.com/mkrss/plus-core/core/v2/locker"
+	"github.com/mkrss/plus-core/sdk/v2/config"
+	redisLocker "github.com/mkrss/plus-core/sdk/v2/locker/redis"
 	redisLib "github.com/redis/go-redis/v9"
 )
 

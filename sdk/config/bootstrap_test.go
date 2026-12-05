@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jxo-me/plus-core/core/v2/app"
-	"github.com/jxo-me/plus-core/core/v2/boot"
+	"github.com/mkrss/plus-core/core/v2/app"
+	"github.com/mkrss/plus-core/core/v2/boot"
 )
 
 // mockApp 用于模拟 IRuntime

@@ -2,11 +2,11 @@ package parsing
 
 import (
 	"github.com/gogf/gf/v2/database/gredis"
-	cacheLib "github.com/jxo-me/plus-core/core/v2/cache"
-	redisLib "github.com/jxo-me/plus-core/sdk/v2/cache/gredis"
-	"github.com/jxo-me/plus-core/sdk/v2/cache/memory"
-	redis2 "github.com/jxo-me/plus-core/sdk/v2/cache/redis"
-	"github.com/jxo-me/plus-core/sdk/v2/config"
+	cacheLib "github.com/mkrss/plus-core/core/v2/cache"
+	redisLib "github.com/mkrss/plus-core/sdk/v2/cache/gredis"
+	"github.com/mkrss/plus-core/sdk/v2/cache/memory"
+	redis2 "github.com/mkrss/plus-core/sdk/v2/cache/redis"
+	"github.com/mkrss/plus-core/sdk/v2/config"
 	redisLib2 "github.com/redis/go-redis/v9"
 )
 

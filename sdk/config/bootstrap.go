@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/gogf/gf/v2/os/glog"
-	"github.com/jxo-me/plus-core/core/v2/app"
-	"github.com/jxo-me/plus-core/core/v2/boot"
+	"github.com/mkrss/plus-core/core/v2/app"
+	"github.com/mkrss/plus-core/core/v2/boot"
 )
 
 // runnerWg 用于等待所有异步 Runner 执行完成

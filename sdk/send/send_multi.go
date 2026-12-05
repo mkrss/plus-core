@@ -3,7 +3,7 @@ package send
 import (
 	"context"
 	"fmt"
-	"github.com/jxo-me/plus-core/core/v2/send"
+	"github.com/mkrss/plus-core/core/v2/send"
 )
 
 const (

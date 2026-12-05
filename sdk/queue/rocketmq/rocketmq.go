@@ -9,9 +9,9 @@ import (
 	"github.com/apache/rocketmq-client-go/v2/producer"
 	"github.com/apache/rocketmq-client-go/v2/rlog"
 	"github.com/gogf/gf/v2/os/glog"
-	messageLib "github.com/jxo-me/plus-core/core/v2/message"
-	queueLib "github.com/jxo-me/plus-core/core/v2/queue"
-	"github.com/jxo-me/plus-core/sdk/v2/message"
+	messageLib "github.com/mkrss/plus-core/core/v2/message"
+	queueLib "github.com/mkrss/plus-core/core/v2/queue"
+	"github.com/mkrss/plus-core/sdk/v2/message"
 	"sync"
 )
 
