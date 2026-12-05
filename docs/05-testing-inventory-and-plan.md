@@ -4,7 +4,7 @@
 
 本清单基于当前工作区的 `core/`、`pkg/`、`sdk/`、`utils/` 及 `tests/` 目录。`docs/context.md` 是项目结构参考材料，不是对本任务的操作指令。
 
-当前共发现 **34 个 Go 测试文件、88 个 `Test...` 函数、7 个基准测试函数**。另有 1 个可编译的使用示例 `pkg/puller/examples/main.go`，但没有 Go `Example...` 测试函数。标准测试编译会覆盖无测试函数的包，但不会自动执行普通示例函数。
+当前共发现 **38 个 Go 测试文件、97 个 `Test...` 函数、7 个基准测试函数**。另有 1 个可编译的使用示例 `pkg/puller/examples/main.go`，但没有 Go `Example...` 测试函数。标准测试编译会覆盖无测试函数的包，但不会自动执行普通示例函数。
 
 本轮完成：
 
@@ -18,6 +18,9 @@
 - 为 Redis Sentinel Compose 增加可配置宿主机端口，新增统一测试入口；关键 Redis 测试缺参数时明确失败，不跳过。
 - 新增 TUS HTTP 上传/鉴权/CORS 测试、WebSocket Room 成员测试和 Crypto 请求体测试。
 - 扩展 Memory Cache Hash/List/计数/过期测试，并修复 Hash 字段写入使用负 TTL 导致底层立即删除的问题。
+- 新增 SDK RabbitMQ 连接池配置/关闭单测、AMQP 重投标记映射单测，以及真实 broker 的并发发布、Publisher Confirm、Consumer 和 RPC 集成测试。
+- 修复 SDK RabbitMQ 生命周期 Context、Publisher/RPC 缓存并发访问、RPC 配置映射、Shutdown 资源释放和 Puller Consumer Handler 注册。
+- 为 Puller RabbitMQ 增加默认最大 5 次重试、指数退避、quorum retry/DLQ 队列，并验证重试耗尽及畸形消息死信路径；策略细节见 `docs/07-rabbitmq-retry-and-dlx.md`。
 
 ## 2. 测试用例完整清单
 
@@ -36,7 +39,8 @@
 | `pkg/export_test.go` | `TestGetNonEmptyFields`、`TestGetTagsMap`、`TestIsSlice` | 单元 | 反射字段、标签和切片判断 |
 | `pkg/openid_test.go` | `TestOpenIdWithKeyEncode`、`TestOpenIdWithKeyDecode`、`TestOpenIdEncode`、`TestOpenIdDecode` | 单元 | OpenID 编解码及带密钥路径 |
 | `pkg/puller/cursor/mysql_repo_integration_test.go` | `TestMySQLCursorRepoIntegration` | MySQL 集成 | 游标插入、读取、upsert；由 `tests/puller/run-integration.sh` 提供 MySQL 服务与 DSN，不满足前置条件即失败 |
-| `pkg/puller/mq/mq_producer_integration_test.go` | `TestMQProducerPublishesCompensationMessage` | RabbitMQ 集成 | 发布补偿消息后由真实消费者验证 JSON 消息字段；无 URL 即失败 |
+| `pkg/puller/mq/mq_producer_integration_test.go` | `TestMQProducerPublishesCompensationMessage`、`TestMQConsumerInvokesStartConsumingHandler`、`TestMQConsumerStopsAfterMaxRetriesAndPublishesToDLQ` | RabbitMQ 集成 | Producer 消息确认、业务 Handler 调用、最大重试与 DLQ 终态投递；无 URL 即失败 |
+| `pkg/puller/mq/retry_test.go` | `TestRetryPolicyValidationAndDelayBounds`、`TestRetryCount` | 单元 | 默认/非法策略、指数退避区间及 AMQP 重试计数解析 |
 | `pkg/puller/timeslider/sliding_window_test.go` | `TestSlidingWindowRejectsInvalidBoundsAndConfig`、`TestSlidingWindowIncludesPartialFinalWindow`、`TestSlidingWindowRetriesFailedWindow`、`TestSlidingWindowReturnsErrorAfterRetryLimit`、`TestSlidingWindowHonorsConcurrencyLimit`、`TestSlidingWindowAggregatesMultipleFailures` | 单元 | 参数边界、末窗、重试、并发上限和多错误聚合 |
 | `pkg/puller/puller/puller_test.go` | `TestExecutePullTask` | 单元 | 拉取任务窗口执行与部分错误 |
 | `pkg/puller/test/full_integration_test.go` | `TestFullPullFlow`、`TestPullWorkerSchedulesCompensationOnAdapterFailure` | 内存集成 | 调度、适配器分发、Worker、游标提交、失败补偿；不访问网络或数据库 |
@@ -69,6 +73,9 @@
 | `sdk/queue/memory/memory_test.go` | `TestMemory_Publish`、`TestMemory_Consumer` | 单元 | 内存队列发布与消费 |
 | `sdk/redisclient/client_test.go` | `TestValidateConfig`、`TestNewClientRejectsMultipleDirectAddresses`、`TestNewClientUsesConfigurableActiveConnectionCap`、`TestMakeTLSConfig`、`TestValidateConfigRejectsInsecureTLS` | 单元 | Redis 配置验证、连接上限及 TLS 配置 |
 | `sdk/redisclient/sentinel_integration_test.go` | `TestRedisSentinelIntegration` | Redis/Sentinel 集成 | 认证、DB 选择、缓存解析器、锁、共享 Client 生命周期和故障切换；由 `tests/redis-sentinel/run-integration.sh` 提供参数；缺少时失败 |
+| `sdk/queue/rabbitmq/rabbitmq_pool_test.go` | `TestNewConnectionPoolDefaultsAndValidates`、`TestConnectionPoolRejectsCanceledContextsAndClose`、`TestConnectionPoolRejectsCanceledLifecycleContext` | 单元 | 默认连接/重连配置、非法配置、取消和关闭后拒绝获取连接 |
+| `sdk/queue/rabbitmq/rabbitmq_test.go` | `TestMessageFromDeliveryDoesNotTreatDeliveryTagAsRetryCount` | 单元 | 将 AMQP `Redelivered` 映射为至少一次重投标记，不把 channel DeliveryTag 当重试次数 |
+| `sdk/queue/rabbitmq/rabbitmq_integration_test.go` | `TestRabbitMQAdapterIntegration` | RabbitMQ 集成 | SDK 适配器在首个请求 Context 取消后仍可复用、并发发布、broker confirms、Consumer 收件及 RPC 请求/响应；由 Redis Sentinel Compose 同时提供 RabbitMQ 服务 |
 
 ### 2.4 基准测试
 
@@ -102,7 +109,7 @@ tests/run-all-tests.sh
 
 ### 3.2 Redis 与 Sentinel 集成验证
 
-环境：Docker Compose、Redis 7.4 镜像。`tests/redis-sentinel/compose.yaml` 启动一个主节点、两个副本和三个 Sentinel；容器仅用于测试，使用一次性本地口令。按 `tests/redis-sentinel/README.md` 执行 SDK 容器化测试。容器化运行是必要的：Sentinel 会返回集群内 Redis 地址，宿主机通常无法直接路由到 Docker 私有网段。
+环境：Docker Compose、Redis 7.4 和 RabbitMQ 4.1 镜像。`tests/redis-sentinel/compose.yaml` 启动 RabbitMQ、一个 Redis 主节点、两个副本和三个 Sentinel；容器仅用于测试，使用一次性本地口令。按 `tests/redis-sentinel/README.md` 执行 SDK 容器化测试。容器化运行是必要的：Sentinel 会返回集群内 Redis 地址，宿主机通常无法直接路由到 Docker 私有网段。
 
 宿主机映射端口可以通过 `PLUS_CORE_REDIS_PRIMARY_PORT`、`PLUS_CORE_REDIS_REPLICA_1_PORT`、`PLUS_CORE_REDIS_REPLICA_2_PORT`、`PLUS_CORE_REDIS_SENTINEL_1_PORT`、`PLUS_CORE_REDIS_SENTINEL_2_PORT`、`PLUS_CORE_REDIS_SENTINEL_3_PORT` 覆盖。若存在端口冲突，应先设定这些变量，再运行 Compose。测试容器内部使用 `redis-primary:6379` 和 `sentinel-{1,2,3}:26379`，不受宿主机映射端口影响。
 
@@ -116,6 +123,7 @@ tests/run-all-tests.sh
 | `PLUS_CORE_REDIS_TEST_USERNAME` / `PLUS_CORE_REDIS_TEST_PASSWORD` | Redis 数据节点认证 |
 | `PLUS_CORE_REDIS_TEST_SENTINEL_USERNAME` / `PLUS_CORE_REDIS_TEST_SENTINEL_PASSWORD` | Sentinel 认证；Compose 默认只设密码 |
 | `PLUS_CORE_REDIS_TEST_DB` | Redis DB 选择；集成说明使用 DB 7 |
+| `PLUS_CORE_RABBITMQ_TEST_URL` | SDK RabbitMQ 适配器集成测试；Compose 内部地址由脚本传入 |
 
 Redis/Sentinel 用例覆盖 Bucket 操作、GoFrame 与原生 Redis 缓存、Redis 锁、密码错误拒绝、逻辑 DB 隔离、共享客户端关闭语义、Sentinel 故障切换和切换后读写。
 
@@ -128,7 +136,8 @@ Redis/Sentinel 用例覆盖 Bucket 操作、GoFrame 与原生 Redis 缓存、Red
 | 命令/环境 | 结果 | 备注 |
 |---|---|---|
 | `tests/puller/run-integration.sh` | 通过 | MySQL 8.4 + RabbitMQ 4.1，执行 pkg 全量测试；含新增窗口、认证、限流、DB、MQ 用例 |
-| `tests/redis-sentinel/run-integration.sh` | 通过 | Redis 7.4 + 三 Sentinel，SDK 全量测试，Redis 用例未跳过 |
+| `tests/redis-sentinel/run-integration.sh` | 通过 | Redis 7.4 + 三 Sentinel + RabbitMQ 4.1，SDK 全量测试及 RabbitMQ 并发集成 `-race` |
+| SDK RabbitMQ adapter tests | 通过 | 连接池单测、AMQP 重投标记映射、真实 RabbitMQ 并发发布/确认/消费/RPC |
 | `go test -C core ./...` | 通过 | 本地单元/组件测试 |
 | `tests/run-all-tests.sh` | 通过 | core + pkg 全量 + sdk 全量；关键服务测试均执行 |
 | 新增 TUS/WS/Cache/Middleware 定向测试 | 通过 | TUS HTTP、Room、Crypto body、Memory Cache Hash/List/counter/TTL |

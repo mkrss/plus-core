@@ -1,6 +1,18 @@
 name: plus-core-redis-sentinel
 
 services:
+  rabbitmq:
+    image: rabbitmq:4.1-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: puller
+      RABBITMQ_DEFAULT_PASS: puller-local-pass
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    networks: [redis-test]
+
   redis-primary:
     image: redis:7.4-alpine
     command: ["redis-server", "--port", "6379", "--requirepass", "redis-local-pass", "--masterauth", "redis-local-pass", "--appendonly", "yes"]

@@ -24,6 +24,7 @@ require (
 	github.com/mkrss/plus-core/pkg/v2 v2.0.92
 	github.com/mkrss/rabbitmq-go v1.0.18
 	github.com/nsqio/go-nsq v1.1.0
+	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/zegl/goriak/v3 v3.2.4
 	go.mongodb.org/mongo-driver/v2 v2.10.1
@@ -76,7 +77,6 @@ require (
 	github.com/prometheus/client_model v0.6.3 // indirect
 	github.com/prometheus/common v0.74.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
-	github.com/rabbitmq/amqp091-go v1.17.0 // indirect
 	github.com/richardlehane/mscfb v1.0.10 // indirect
 	github.com/richardlehane/msoleps v1.0.6 // indirect
 	github.com/sirupsen/logrus v1.10.2 // indirect

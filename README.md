@@ -19,4 +19,5 @@ tests/run-all-tests.sh
 - [性能瓶颈与优化方案](docs/03-performance-optimization.md)
 - [优先级工作路线图](docs/04-actionable-roadmap.md)
 - [测试用例、环境与优先级](docs/05-testing-inventory-and-plan.md)
+- [RabbitMQ 依赖适配与验证](docs/06-rabbitmq-go-adaptation.md)
 - [分支差异与合并策略分析](docs/branch-merge-analysis.md)

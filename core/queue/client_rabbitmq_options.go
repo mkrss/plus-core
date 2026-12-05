@@ -36,6 +36,7 @@ func GetDefaultClientOptions(queueName string) ClientOptions {
 			Declare:    false,
 			Args:       rabbitmq.Table{},
 		},
+		ConfirmMode: true,
 	}
 }
 
