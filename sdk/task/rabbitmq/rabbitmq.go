@@ -3,6 +3,7 @@ package rabbitmq
 import (
 	"context"
 	"fmt"
+
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/glog"
 	"github.com/mkrss/plus-core/core/v2/queue"
