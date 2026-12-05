@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/gogf/gf/v2/container/gvar"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
 	"strings"
@@ -33,7 +34,14 @@ func (m *Memory) Get(ctx context.Context, key string) (*gvar.Var, error) {
 }
 
 func (m *Memory) getItem(ctx context.Context, key string) (*gvar.Var, error) {
-	return m.cache.Get(ctx, key)
+	value, err := m.cache.Get(ctx, key)
+	if err != nil {
+		return nil, err
+	}
+	if !m.cache.MustContains(ctx, key) {
+		return nil, gerror.Newf("cache key %q not found", key)
+	}
+	return value, nil
 }
 
 func (m *Memory) Set(ctx context.Context, key string, val interface{}, expire int) error {

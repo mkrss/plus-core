@@ -15,6 +15,7 @@ import (
 	"github.com/lesismal/arpc"
 	metrics "github.com/mkrss/gf-metrics"
 	telebot "github.com/mkrss/gfbot"
+	appLib "github.com/mkrss/plus-core/core/v2/app"
 	"github.com/mkrss/plus-core/core/v2/bucket"
 	cacheLib "github.com/mkrss/plus-core/core/v2/cache"
 	"github.com/mkrss/plus-core/core/v2/cron"
@@ -62,6 +63,8 @@ type Application struct {
 	riakReg            reg.IRegistry[*goriak.Session]
 	verifyReg          reg.IRegistry[*auth.Verifier]
 }
+
+var _ appLib.IRuntime = (*Application)(nil)
 
 // NewConfig 默认值
 func NewConfig() *Application {
