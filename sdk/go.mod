@@ -12,9 +12,9 @@ require (
 	github.com/casbin/casbin/v2 v2.135.0
 	github.com/go-redsync/redsync/v4 v4.18.1
 	github.com/gogf/gf-jwt/v2 v2.1.0
-	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.6
-	github.com/gogf/gf/contrib/rpc/grpcx/v2 v2.10.6
-	github.com/gogf/gf/v2 v2.10.6
+	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.7
+	github.com/gogf/gf/contrib/rpc/grpcx/v2 v2.10.7
+	github.com/gogf/gf/v2 v2.10.7
 	github.com/google/uuid v1.6.0
 	github.com/json-iterator/go v1.1.12
 	github.com/lesismal/arpc v1.2.18
@@ -39,7 +39,7 @@ require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.30.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
-	github.com/casbin/govaluate v1.10.0 // indirect
+	github.com/casbin/govaluate v1.11.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clbanning/mxj/v2 v2.7.0 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
@@ -51,7 +51,7 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
-	github.com/gogf/gf/contrib/registry/file/v2 v2.10.6 // indirect
+	github.com/gogf/gf/contrib/registry/file/v2 v2.10.7 // indirect
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/golang/mock v1.6.0 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
@@ -80,7 +80,7 @@ require (
 	github.com/richardlehane/mscfb v1.0.10 // indirect
 	github.com/richardlehane/msoleps v1.0.6 // indirect
 	github.com/sirupsen/logrus v1.10.2 // indirect
-	github.com/tidwall/gjson v1.21.2 // indirect
+	github.com/tidwall/gjson v1.21.3 // indirect
 	github.com/tidwall/match v1.2.0 // indirect
 	github.com/tidwall/pretty v1.3.1 // indirect
 	github.com/tiendc/go-deepcopy v1.7.2 // indirect

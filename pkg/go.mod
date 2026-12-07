@@ -8,15 +8,15 @@ replace (
 )
 
 require (
-	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.6
-	github.com/gogf/gf/v2 v2.10.6
+	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.7
+	github.com/gogf/gf/v2 v2.10.7
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/mkrss/plus-core/core/v2 v2.0.82
 	github.com/mkrss/plus-core/sdk/v2 v2.0.119
 	github.com/mkrss/rabbitmq-go v1.0.18
-	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/mojocn/base64Captcha v1.3.8
+	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/stretchr/testify v1.12.1
 	github.com/xuri/excelize/v2 v2.11.1
@@ -25,6 +25,7 @@ require (
 )
 
 require (
+	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clbanning/mxj/v2 v2.7.0 // indirect
@@ -35,7 +36,7 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
-	github.com/go-sql-driver/mysql v1.7.1 // indirect
+	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/grokify/html-strip-tags-go v0.1.0 // indirect

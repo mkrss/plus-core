@@ -8,8 +8,8 @@ require (
 	github.com/casbin/casbin/v2 v2.135.0
 	github.com/go-redsync/redsync/v4 v4.18.1
 	github.com/gogf/gf-jwt/v2 v2.1.0
-	github.com/gogf/gf/contrib/rpc/grpcx/v2 v2.10.6
-	github.com/gogf/gf/v2 v2.10.6
+	github.com/gogf/gf/contrib/rpc/grpcx/v2 v2.10.7
+	github.com/gogf/gf/v2 v2.10.7
 	github.com/lesismal/arpc v1.2.18
 	github.com/mkrss/gf-metrics v0.1.8
 	github.com/mkrss/gfbot v0.1.21
@@ -27,7 +27,7 @@ require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.30.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
-	github.com/casbin/govaluate v1.10.0 // indirect
+	github.com/casbin/govaluate v1.11.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clbanning/mxj/v2 v2.7.0 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
@@ -38,7 +38,7 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
-	github.com/gogf/gf/contrib/registry/file/v2 v2.10.6 // indirect
+	github.com/gogf/gf/contrib/registry/file/v2 v2.10.7 // indirect
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/golang/mock v1.6.0 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
