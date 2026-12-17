@@ -217,6 +217,7 @@ func (c *MQConsumer) StartConsuming(ctx context.Context, handler func(ctx contex
 		rabbitmq.WithConsumerOptionsExchangeKind(ExchangeType),
 		rabbitmq.WithConsumerOptionsExchangeDeclare,
 		rabbitmq.WithConsumerOptionsQueueDurable,
+		rabbitmq.WithConsumerOptionsQueueQuorum,
 	)
 	if err != nil {
 		_ = c.conn.Close(context.Background())

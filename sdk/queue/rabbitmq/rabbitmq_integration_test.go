@@ -114,7 +114,7 @@ func TestRabbitMQAdapterIntegration(t *testing.T) {
 	server, err := rabbitmq.NewConsumer(ctx, serverConn, func(_ context.Context, rw *rabbitmq.ResponseWriter, d rabbitmq.Delivery) rabbitmq.Action {
 		_, _ = rw.Write(append([]byte("reply:"), d.Body...))
 		return rabbitmq.Ack
-	}, rpcQueue, rabbitmq.WithConsumerOptionsQueueDurable)
+	}, rpcQueue, rabbitmq.WithConsumerOptionsQueueDurable, rabbitmq.WithConsumerOptionsQueueQuorum)
 	if err != nil {
 		_ = serverConn.Close(context.Background())
 		t.Fatal(err)

@@ -11,6 +11,7 @@ import (
 
 	"github.com/mkrss/plus-core/pkg/v2/puller/model"
 	"github.com/mkrss/rabbitmq-go"
+	amqp "github.com/rabbitmq/amqp091-go"
 )
 
 func TestMQProducerPublishesCompensationMessage(t *testing.T) {
@@ -34,6 +35,8 @@ func TestMQProducerPublishesCompensationMessage(t *testing.T) {
 		}
 		return rabbitmq.Ack
 	}, queueName,
+		rabbitmq.WithConsumerOptionsQueueDurable,
+		rabbitmq.WithConsumerOptionsQueueQuorum,
 		rabbitmq.WithConsumerOptionsRoutingKey(RoutingKeyPrefix+".TEST"),
 		rabbitmq.WithConsumerOptionsExchangeName(ExchangeName),
 		rabbitmq.WithConsumerOptionsExchangeKind(ExchangeType),
@@ -44,6 +47,10 @@ func TestMQProducerPublishesCompensationMessage(t *testing.T) {
 	}
 	consumerCtx, consumerCancel := context.WithCancel(ctx)
 	defer consumerCancel()
+	t.Cleanup(func() {
+		consumer.Close(context.Background())
+		deleteRabbitTestQueue(url, queueName)
+	})
 	go func() {
 		_ = consumer.Run(consumerCtx, func(_ context.Context, _ *rabbitmq.ResponseWriter, d rabbitmq.Delivery) rabbitmq.Action {
 			var msg model.CompensateMessage
@@ -75,7 +82,6 @@ func TestMQProducerPublishesCompensationMessage(t *testing.T) {
 		t.Fatal("timed out waiting for compensation message")
 	}
 	consumerCancel()
-	consumer.Close(context.Background())
 }
 
 func TestMQConsumerInvokesStartConsumingHandler(t *testing.T) {
@@ -90,7 +96,10 @@ func TestMQConsumerInvokesStartConsumingHandler(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create consumer: %v", err)
 	}
-	t.Cleanup(func() { _ = consumer.Close(context.Background()) })
+	t.Cleanup(func() {
+		consumer.Close(context.Background())
+		deleteRabbitTestQueue(url, queueName)
+	})
 
 	received := make(chan model.CompensateMessage, 1)
 	consumerErr := make(chan error, 1)
@@ -151,7 +160,10 @@ func TestMQConsumerStopsAfterMaxRetriesAndPublishesToDLQ(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create retry consumer: %v", err)
 	}
-	t.Cleanup(func() { _ = consumer.Close(context.Background()) })
+	t.Cleanup(func() {
+		consumer.Close(context.Background())
+		deleteRabbitTestQueue(url, queueName)
+	})
 
 	dlqConn, err := rabbitmq.NewConn(ctx, url)
 	if err != nil {
@@ -159,23 +171,29 @@ func TestMQConsumerStopsAfterMaxRetriesAndPublishesToDLQ(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = dlqConn.Close(context.Background()) })
 	dlqMessages := make(chan rabbitmq.Delivery, 1)
+	dlqQueueName := fmt.Sprintf("plus-core-dlq-observer-%d", time.Now().UnixNano())
 	dlqConsumer, err := rabbitmq.NewConsumer(ctx, dlqConn, func(_ context.Context, _ *rabbitmq.ResponseWriter, d rabbitmq.Delivery) rabbitmq.Action {
 		select {
 		case dlqMessages <- d:
 		default:
 		}
 		return rabbitmq.Ack
-	}, fmt.Sprintf("plus-core-dlq-observer-%d", time.Now().UnixNano()),
+	}, dlqQueueName,
+		rabbitmq.WithConsumerOptionsQueueDurable,
+		rabbitmq.WithConsumerOptionsQueueQuorum,
 		rabbitmq.WithConsumerOptionsRoutingKey(RoutingKeyPrefix+"."+vendor),
 		rabbitmq.WithConsumerOptionsExchangeName(DeadLetterExchangeName),
 		rabbitmq.WithConsumerOptionsExchangeKind(ExchangeType),
 		rabbitmq.WithConsumerOptionsExchangeDurable,
 		rabbitmq.WithConsumerOptionsExchangeDeclare,
-		rabbitmq.WithConsumerOptionsQueueAutoDelete,
 	)
 	if err != nil {
 		t.Fatalf("create DLQ observer: %v", err)
 	}
+	t.Cleanup(func() {
+		dlqConsumer.Close(context.Background())
+		deleteRabbitTestQueue(url, dlqQueueName)
+	})
 	dlqCtx, dlqCancel := context.WithCancel(ctx)
 	defer dlqCancel()
 	go func() {
@@ -269,4 +287,18 @@ func TestMQConsumerStopsAfterMaxRetriesAndPublishesToDLQ(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("StartConsuming did not stop after context cancellation")
 	}
+}
+
+func deleteRabbitTestQueue(url, queueName string) {
+	conn, err := amqp.Dial(url)
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	channel, err := conn.Channel()
+	if err != nil {
+		return
+	}
+	defer channel.Close()
+	_, _ = channel.QueueDelete(queueName, false, false, false)
 }

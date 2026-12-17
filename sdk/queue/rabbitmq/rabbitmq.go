@@ -88,6 +88,9 @@ func (r *RabbitMQ) newConsumer(ctx context.Context, queueName string, handler ra
 		optionFuncs = append(optionFuncs, rabbitmq.WithConsumerOptionsExchangePassive)
 	}
 	optionFuncs = append(optionFuncs, rabbitmq.WithConsumerOptionsQueueDurable)
+	// 持久消费者队列必须使用 Quorum。若遗留 Classic 队列未迁移，此声明会快速失败，
+	// 避免静默违反高可用约定。
+	optionFuncs = append(optionFuncs, rabbitmq.WithConsumerOptionsQueueQuorum)
 	optionFuncs = append(optionFuncs, rabbitmq.WithConsumerOptionsExchangeName(options.BindingExchange.Name))
 	optionFuncs = append(optionFuncs, rabbitmq.WithConsumerOptionsExchangeKind(options.BindingExchange.Kind))
 	optionFuncs = append(optionFuncs, rabbitmq.WithConsumerOptionsLogger(r.Logger))
@@ -229,6 +232,17 @@ func (r *RabbitMQ) newRpcClient(optionFuncs ...func(*rabbitmq.ClientOptions)) (*
 	if err != nil {
 		return nil, err
 	}
+	// RPC 请求队列在此适配器中是持久命名队列。保留 x-expires 等调用方参数，
+	// 同时强制使用 Quorum。
+	optionFuncs = append(optionFuncs, func(options *rabbitmq.ClientOptions) {
+		if options.QueueOptions.Args == nil {
+			options.QueueOptions.Args = rabbitmq.Table{}
+		}
+		options.QueueOptions.Args["x-queue-type"] = "quorum"
+		options.QueueOptions.Durable = true
+		options.QueueOptions.AutoDelete = false
+		options.QueueOptions.Exclusive = false
+	})
 	optionFuncs = append([]func(*rabbitmq.ClientOptions){rabbitmq.WithClientOptionsLogger(r.Logger)}, optionFuncs...)
 	return rabbitmq.NewRpcClient(r.pool.Context(), conn, optionFuncs...)
 }
